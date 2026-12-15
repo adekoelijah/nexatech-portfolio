@@ -5,13 +5,13 @@ export const site = {
   /** Your GitHub username, e.g. 'octocat'. Turns on repository and profile links. */
   github: 'adekoelijah',
   /** Shown on the contact page once set. */
-  email: '',
+  email: 'adekoelijah@gmail.com',
   /** Digits only with the country code, e.g. '2348012345678'. Shown on the contact page. */
-  whatsapp: '',
-  /** A scheduling link, e.g. a Calendly page. Shown on the contact page. */
-  bookingUrl: '',
+  whatsapp: '2347088294012',
+  /** A scheduling link, e.g. a Calendly page. For now it opens an email asking for a call. */
+  bookingUrl: 'mailto:adekoelijah@gmail.com?subject=30-minute%20intro%20call',
   /** How quickly you really answer, e.g. '24 hours'. Shown on the contact page. */
-  replyTime: '',
+  replyTime: '24 hours',
   linkedin: '',
   x: '',
   /** Path or URL of your CV, e.g. '/cv.pdf' (put the file in public/). Shows "Download CV". */
@@ -31,9 +31,6 @@ export const contactChannels: { label: string; value: string; href: string }[] =
     : []),
   ...(site.whatsapp
     ? [{ label: 'WhatsApp', value: `+${site.whatsapp}`, href: `https://wa.me/${site.whatsapp}` }]
-    : []),
-  ...(githubProfile
-    ? [{ label: 'GitHub', value: `github.com/${site.github}`, href: githubProfile }]
     : []),
 ];
 

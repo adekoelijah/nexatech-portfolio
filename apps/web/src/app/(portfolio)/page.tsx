@@ -4,7 +4,8 @@ import { CodeWindow } from '@/components/portfolio/CodeWindow';
 import { GitHubActivity } from '@/components/portfolio/GitHubActivity';
 import { ProjectCard } from '@/components/portfolio/ProjectCard';
 import { Button } from '@/components/ui/Button';
-import { articles, cohort, courses, services, stack, testimonials } from '@/lib/content';
+import { cohort, courses, services, stack, testimonials } from '@/lib/content';
+import { formatDate, posts } from '@/lib/posts';
 import { projects } from '@/lib/projects';
 import { contactHref, site } from '@/lib/site';
 
@@ -210,18 +211,27 @@ export default function HomePage() {
       </section>
 
       <section id="writing" className={`${CONTAINER} scroll-mt-4 py-12`}>
-        <h2 className="text-4xl font-bold">Writing</h2>
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <h2 className="text-4xl font-bold">Writing</h2>
+          <Button asChild variant="secondary">
+            <Link href="/blog">All posts</Link>
+          </Button>
+        </div>
         <ul className="mt-6 border-t border-line">
-          {articles.map((article) => (
-            <li
-              key={article.title}
-              className="flex flex-wrap items-center gap-3 border-b border-line py-5"
-            >
-              <h3 className="mr-auto text-lg font-bold">{article.title}</h3>
-              <span className="rounded-pill border border-line px-3 py-1 font-mono text-xs">
-                {article.tag}
-              </span>
-              <span className="text-xs text-textMuted">Coming soon</span>
+          {posts.slice(0, 3).map((post) => (
+            <li key={post.slug} className="border-b border-line">
+              <Link
+                href={`/blog/${post.slug}`}
+                className="flex min-h-16 flex-wrap items-center gap-3 py-5 hover:text-lime"
+              >
+                <h3 className="mr-auto text-lg font-bold">{post.title}</h3>
+                <span className="rounded-pill border border-line px-3 py-1 font-mono text-xs">
+                  {post.tag}
+                </span>
+                <time dateTime={post.date} className="text-xs text-textMuted">
+                  {formatDate(post.date)}
+                </time>
+              </Link>
             </li>
           ))}
         </ul>

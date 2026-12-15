@@ -96,6 +96,8 @@ export function ContactForm({ initialKind }: { initialKind?: ContactInput['kind'
       <div className="grid gap-4 sm:grid-cols-2">
         <Field
           label="Your name"
+          placeholder="Ada Okafor"
+          className="min-h-14"
           autoComplete="name"
           error={errors.name?.message}
           {...register('name')}
@@ -103,6 +105,8 @@ export function ContactForm({ initialKind }: { initialKind?: ContactInput['kind'
         <Field
           label="Email"
           type="email"
+          placeholder="ada@company.com"
+          className="min-h-14"
           autoComplete="email"
           error={errors.email?.message}
           {...register('email')}

@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 import { CaseStudyToc } from '@/components/portfolio/CaseStudyToc';
-import { ProjectCover } from '@/components/portfolio/ProjectCover';
+import { ProjectVisual } from '@/components/portfolio/ProjectVisual';
 import { Button } from '@/components/ui/Button';
 import { findProject, projects } from '@/lib/projects';
 import { githubProfile } from '@/lib/site';
@@ -88,16 +88,34 @@ export default async function CaseStudyPage({ params }: Props) {
       </header>
 
       {project.screenshot ? (
-        <Image
-          src={project.screenshot.src}
-          alt={project.screenshot.alt}
-          width={1920}
-          height={1200}
-          priority
-          className="mt-10 aspect-video w-full rounded-card border border-line object-cover object-top"
-        />
+        // A browser window around the snapshot, so it reads as a real site.
+        <figure className="mt-10 overflow-hidden rounded-card border border-line bg-surface">
+          <div className="flex items-center gap-3 border-b border-line px-4 py-3">
+            <span aria-hidden className="flex gap-1.5">
+              <span className="size-2.5 rounded-pill bg-lineStrong" />
+              <span className="size-2.5 rounded-pill bg-lineStrong" />
+              <span className="size-2.5 rounded-pill bg-lineStrong" />
+            </span>
+            {project.demo && (
+              <span className="min-w-0 flex-1 truncate rounded-pill bg-surface2 px-4 py-1 text-center font-mono text-xs text-textMuted">
+                {new URL(project.demo).host}
+                {new URL(project.demo).pathname.replace(/\/$/, '')}
+              </span>
+            )}
+          </div>
+          <Image
+            src={project.screenshot.src}
+            alt={project.screenshot.alt}
+            width={1440}
+            height={900}
+            priority
+            sizes="(min-width: 1280px) 1152px, 100vw"
+            className="aspect-video w-full object-cover object-top"
+          />
+          <figcaption className="sr-only">Snapshot of {project.title}</figcaption>
+        </figure>
       ) : (
-        <ProjectCover
+        <ProjectVisual
           project={project}
           className="mt-10 aspect-video rounded-card border border-line"
         />

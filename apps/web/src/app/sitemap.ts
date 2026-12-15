@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next';
 
 import { env } from '@/lib/env';
+import { posts } from '@/lib/posts';
 import { projects } from '@/lib/projects';
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -8,6 +9,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '',
     '/about',
     '/contact',
+    '/blog',
+    ...posts.map((post) => `/blog/${post.slug}`),
     '/projects',
     ...projects.map((project) => `/projects/${project.slug}`),
   ];

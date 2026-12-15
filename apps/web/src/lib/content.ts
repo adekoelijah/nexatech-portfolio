@@ -79,9 +79,3 @@ export const testimonials = [
     accent: 'violet',
   },
 ] as const;
-
-export const articles = [
-  { title: 'How I designed the data model for Smartbudget', tag: 'Databases' },
-  { title: 'Split payments with Paystack subaccounts in Next.js', tag: 'Payments' },
-  { title: 'Designing mobile-first for learners on 4G', tag: 'UX' },
-];

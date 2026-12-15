@@ -90,6 +90,10 @@ export const projects: Project[] = [
   },
   {
     slug: 'driving-school',
+    screenshot: {
+      src: '/images/projects/driving-school-snapshot.jpg',
+      alt: 'Home page of the driving school site: a bold headline, two buttons and photos of learner drivers',
+    },
     repo: 'driving-school',
     demo: 'https://adekoelijah.github.io/driving-school/',
     title: 'Driving School',
@@ -127,6 +131,10 @@ export const projects: Project[] = [
   },
   {
     slug: 'crypto-chart',
+    screenshot: {
+      src: '/images/projects/crypto-chart-snapshot.jpg',
+      alt: 'Crypto wallet dashboard with three payment cards, quick payment tags, a price chart and an investment list',
+    },
     repo: 'crypto-chart',
     demo: 'https://adekoelijah.github.io/crypto-chart/',
     title: 'Crypto Chart',
@@ -161,8 +169,12 @@ export const projects: Project[] = [
   },
   {
     slug: 'mynewportfolio',
+    screenshot: {
+      src: '/images/projects/mynewportfolio-snapshot.jpg',
+      alt: 'Home page of the portfolio: a dark layout with a greeting, an introduction, a Get In Touch button and a portrait',
+    },
     repo: 'mynewportfolio',
-    demo: 'https://mynewportfolio-alpha.vercel.app',
+    demo: 'https://adekoelijah.github.io/mynewportfolio/',
     title: 'mynewportfolio',
     summary: 'A personal portfolio in React, with projects, testimonials, gallery and FAQs.',
     category: 'Web app',
@@ -183,47 +195,18 @@ export const projects: Project[] = [
       results: [
         { value: '9', label: 'interface components' },
         { value: '1', label: 'downloadable CV' },
-        { value: 'Live', label: 'on Vercel' },
+        { value: 'Live', label: 'on GitHub Pages' },
       ],
       learned:
         'Splitting a page into small components made it much easier to change one section without breaking the others.',
     },
   },
   {
-    slug: 'garden-restaurant',
-    repo: 'garden-restaurant',
-    demo: 'https://adekoelijah.github.io/garden-restaurant/',
-    title: 'Garden Restaurant',
-    summary: 'An online storefront for a restaurant, built as a set of React components.',
-    category: 'Web app',
-    year: 2025,
-    tags: ['React', 'Swiper', 'React Icons'],
-    color: 'surface',
-    caseStudy: {
-      role: 'Frontend developer',
-      timeline: 'May – June 2025',
-      problem:
-        'A restaurant’s page has to make food look worth ordering and tell the story behind it, without burying the menu.',
-      architecture: ['Browser', 'React single-page app', 'GitHub Pages'],
-      features: [
-        { title: 'Products', text: 'Dishes presented from a shared data file.' },
-        {
-          title: 'Story and partners',
-          text: 'Sections that introduce the business and who it works with.',
-        },
-        { title: 'Sliders', text: 'Touch-friendly carousels built with Swiper.' },
-      ],
-      results: [
-        { value: '7', label: 'page sections' },
-        { value: '1', label: 'data file for content' },
-        { value: 'Live', label: 'on GitHub Pages' },
-      ],
-      learned:
-        'Keeping content in a data file, away from the markup, makes a menu quick to update.',
-    },
-  },
-  {
     slug: 'school-blog',
+    screenshot: {
+      src: '/images/projects/school-blog-snapshot.jpg',
+      alt: 'Faculty blog home page: a featured post and a row of post cards on a dark purple layout',
+    },
     repo: 'school_blog',
     demo: 'https://school-blog-red.vercel.app',
     title: 'School Blog',
@@ -255,6 +238,10 @@ export const projects: Project[] = [
   },
   {
     slug: 'edu',
+    screenshot: {
+      src: '/images/projects/edu-snapshot.jpg',
+      alt: 'Education site home page: a headline, a Get Started button and a row of course categories',
+    },
     repo: 'edu',
     demo: 'https://edu-cyan-alpha.vercel.app',
     title: 'Edu',
@@ -284,33 +271,84 @@ export const projects: Project[] = [
     },
   },
   {
-    slug: 'react-trainers',
-    repo: 'react-trainers',
-    demo: 'https://adekoelijah.github.io/react-trainers/',
-    title: 'React Trainers',
-    summary: 'A front end for a fitness gym, with programmes, plans, trainers and a gallery.',
+    slug: 'hospital',
+    screenshot: {
+      src: '/images/projects/hospital-snapshot.jpg',
+      alt: 'Hospital website home page: a purple to blue gradient, the headline "Complete health solution for everyone" and an illustration of three doctors',
+    },
+    repo: 'hospital',
+    demo: 'https://adekoelijah.github.io/hospital/',
+    title: 'Hospital',
+    summary:
+      'A single-page hospital website with services, specialists, testimonials and an appointment call to action.',
+    category: 'Web app',
+    year: 2025,
+    tags: ['HTML', 'SASS', 'JavaScript'],
+    color: 'violet',
+    caseStudy: {
+      role: 'Frontend developer',
+      timeline: 'June 2025',
+      problem:
+        'Patients looking for a hospital online want to know what it treats, who they will see and how to book, without searching for it. The page puts those three answers in one scroll, with an appointment button always within reach.',
+      architecture: ['Browser', 'HTML, SASS and JavaScript page', 'GitHub Pages'],
+      features: [
+        {
+          title: 'Appointment call to action',
+          text: 'A "Make Appointment" button in the header and the hero.',
+        },
+        {
+          title: 'Services and specialists',
+          text: 'Sections that show what the hospital offers and the people who provide it.',
+        },
+        {
+          title: 'Testimonials',
+          text: 'Patient feedback to build trust before booking.',
+        },
+      ],
+      results: [
+        { value: '10', label: 'SASS partials, one per section or concern' },
+        { value: '1', label: 'responsive page' },
+        { value: 'Live', label: 'on GitHub Pages' },
+      ],
+      learned:
+        'Splitting the styles into SASS partials for the header, nav, services, specialists and testimonials kept each section easy to change on its own.',
+    },
+  },
+  {
+    slug: 'react-trainings',
+    repo: 'react-trainings',
+    demo: 'https://adekoelijah.github.io/react-trainings/',
+    title: 'React Trainings',
+    summary:
+      'A multi-page React website for a training business, with programmes, values, trainers, plans and FAQs.',
     category: 'Web app',
     year: 2023,
-    tags: ['React', 'React Router', 'React Icons'],
-    color: 'brown',
+    tags: ['React', 'React Router', 'CSS'],
+    color: 'teal',
     caseStudy: {
       role: 'Frontend developer',
       timeline: 'September 2023',
       problem:
-        'A gym has several things to sell at once: programmes, membership plans and its trainers. Each needs its own space.',
-      architecture: ['Browser', 'React app', 'GitHub Pages'],
+        'A training business has to explain what it offers, who teaches it and what it costs, then make it easy to get in touch. Each of those gets its own page and a shared navigation.',
+      architecture: ['Browser', 'React app with React Router', 'GitHub Pages'],
       features: [
-        { title: 'Programmes and plans', text: 'Cards generated from a shared data file.' },
-        { title: 'Trainers', text: 'A section that introduces the team.' },
-        { title: 'Gallery and contact', text: 'Photos of the gym and a way to get in touch.' },
+        {
+          title: 'Seven routes',
+          text: 'Home, about, gallery, plans, trainers, contact and a not-found page, all behind one navbar.',
+        },
+        {
+          title: 'Reusable sections',
+          text: 'Programmes, values, trainers, FAQs and testimonials are separate components fed from one data file.',
+        },
+        { title: 'Shared layout', text: 'One navbar and footer wrap every page.' },
       ],
       results: [
-        { value: '6', label: 'page views' },
-        { value: '4', label: 'programme cards' },
+        { value: '7', label: 'routes' },
+        { value: '13', label: 'components' },
         { value: '1', label: 'shared data file' },
       ],
       learned:
-        'An early React project, still using sample copy. The next step is to put each page on its own route, because they currently render one after another.',
+        'Routing on GitHub Pages needs the repository name as the router basename. Without it the app cannot match its own home page and shows the not-found view. That is the first fix to make on this project.',
     },
   },
 ];

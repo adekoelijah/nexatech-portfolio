@@ -27,8 +27,8 @@ export function VerifyEmail({ token }: { token: string }) {
     <div className="space-y-4">
       {verify.isError && (
         <Alert>
-          {errorMessage(verify.error)}. You can <Link href="/login">sign in with an email link</Link>{' '}
-          to verify your address instead.
+          {errorMessage(verify.error)}. You can{' '}
+          <Link href="/login">sign in with an email link</Link> to verify your address instead.
         </Alert>
       )}
       <Button

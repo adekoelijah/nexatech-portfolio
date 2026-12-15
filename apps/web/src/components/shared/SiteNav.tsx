@@ -8,7 +8,7 @@ import { NavLinks } from './NavLinks';
 const ITEMS = [
   { href: '/projects', label: 'Work' },
   { href: '/about', label: 'About' },
-  { href: '/#writing', label: 'Blog' },
+  { href: '/blog', label: 'Blog' },
   { href: '/#academy', label: 'Academy', badge: 'New' },
 ];
 

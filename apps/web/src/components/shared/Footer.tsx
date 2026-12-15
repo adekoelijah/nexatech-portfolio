@@ -25,7 +25,8 @@ const COLUMNS = [
   },
 ];
 
-const LINK = 'inline-flex min-h-11 items-center rounded-input text-sm text-textMuted hover:text-text';
+const LINK =
+  'inline-flex min-h-11 items-center rounded-input text-sm text-textMuted hover:text-text';
 
 export function Footer() {
   return (

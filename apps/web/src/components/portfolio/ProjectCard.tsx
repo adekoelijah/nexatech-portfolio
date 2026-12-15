@@ -3,14 +3,14 @@ import Link from 'next/link';
 import type { Project } from '@/lib/projects';
 import { githubProfile } from '@/lib/site';
 
-import { ProjectCover } from './ProjectCover';
+import { ProjectVisual } from './ProjectVisual';
 
 const EXTERNAL = 'relative z-10 inline-flex min-h-11 items-center rounded-input text-sm';
 
 export function ProjectCard({ project }: { project: Project }) {
   return (
     <article className="relative flex flex-col overflow-hidden rounded-card border border-line bg-surface transition-transform duration-300 hover:-translate-y-1 hover:border-lineStrong">
-      <ProjectCover project={project} className="h-56 border-b border-line" />
+      <ProjectVisual project={project} className="h-60 border-b border-line" />
       <div className="flex flex-1 flex-col gap-3 p-6">
         <p className="flex justify-between text-xs text-textMuted">
           <span>{project.category}</span>
