@@ -1,5 +1,6 @@
 import { Download } from 'lucide-react';
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import Link from 'next/link';
 
 import { Button } from '@/components/ui/Button';
@@ -42,12 +43,6 @@ const skills = [
 
 const hasCv = site.cv !== '';
 
-const initials = site.name
-  .split(' ')
-  .map((part) => part[0])
-  .slice(0, 2)
-  .join('');
-
 export default function AboutPage() {
   return (
     <>
@@ -60,12 +55,15 @@ export default function AboutPage() {
             aria-hidden
             className="absolute top-6 left-6 size-full rounded-card border-2 border-lime"
           />
-          <div className="relative flex aspect-[4/5] items-center justify-center rounded-card border border-line bg-surface">
-            <span aria-hidden className="font-display text-8xl font-bold text-lime">
-              {initials}
-            </span>
-            <span className="sr-only">Portrait of {site.name}</span>
-          </div>
+          <Image
+            src="/images/about/headshot.jpg"
+            alt={`Portrait of ${site.name}`}
+            width={1254}
+            height={1254}
+            priority
+            sizes="(min-width: 1024px) 384px, 90vw"
+            className="relative aspect-square w-full rounded-card border border-line object-cover"
+          />
         </div>
 
         <div className="min-w-0">
