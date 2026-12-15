@@ -1,0 +1,39 @@
+{
+  "name": "nexatech",
+  "private": true,
+  "type": "module",
+  "packageManager": "npm@11.21.3",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "turbo run dev --filter=@nexatech/web...",
+    "dev:all": "turbo run dev",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "start": "turbo run start",
+    "format": "prettier --write .",
+    "seed": "turbo run build --filter=@nexatech/shared && npm run seed -w @nexatech/api",
+    "sync-indexes": "turbo run build --filter=@nexatech/shared && npm run sync-indexes -w @nexatech/api"
+  },
+  "prettier": "@nexatech/config/prettier",
+  "devDependencies": {
+    "@nexatech/config": "*",
+    "prettier": "^3.10.3",
+    "turbo": "^2.11.14"
+  },
+  "allowScripts": {
+    "argon2": true,
+    "esbuild": true,
+    "mongodb-memory-server": true,
+    "sharp": true,
+    "unrs-resolver": true,
+    "@parcel/watcher": true
+  }
+}

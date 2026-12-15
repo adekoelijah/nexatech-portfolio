@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" font-family="system-ui, sans-serif">
+<rect width="640" height="420" fill="#10131A"/>
+<text x="40" y="56" fill="#A3ABBD" font-size="20">This month</text>
+<text x="600" y="56" fill="#C6F432" font-size="20" font-weight="700" text-anchor="end">On track</text>
+<text x="40" y="112" fill="#F4F5F7" font-size="46" font-weight="700">₦248,500</text>
+<g fill="#232836"><rect x="40" y="276" width="72" height="104" rx="10"/><rect x="136" y="220" width="72" height="160" rx="10"/><rect x="232" y="252" width="72" height="128" rx="10"/><rect x="424" y="290" width="72" height="90" rx="10"/><rect x="520" y="232" width="72" height="148" rx="10"/></g>
+<rect x="328" y="180" width="72" height="200" rx="10" fill="#C6F432"/>
+</svg>

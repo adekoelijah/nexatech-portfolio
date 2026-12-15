@@ -1,0 +1,4 @@
+{
+  "extends": "@nexatech/config/tsconfig.node.json",
+  "include": ["src", "test"]
+}

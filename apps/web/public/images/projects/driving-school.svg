@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" font-family="system-ui, sans-serif">
+<rect width="640" height="420" fill="#10131A"/>
+<path d="M-20 380 C 160 380 170 190 330 190 S 520 60 680 60" fill="none" stroke="#232836" stroke-width="96"/>
+<path d="M-20 380 C 160 380 170 190 330 190 S 520 60 680 60" fill="none" stroke="#C6F432" stroke-width="5" stroke-dasharray="22 20"/>
+<g transform="translate(250 130)"><rect y="28" width="150" height="50" rx="18" fill="#8B7CFF"/><path d="M30 30 L52 2 H108 L130 30 Z" fill="#8B7CFF"/><path d="M45 28 L59 10 H78 V28 Z M86 10 H101 L115 28 H86 Z" fill="#0B0D12"/><circle cx="36" cy="80" r="18" fill="#0B0D12" stroke="#F4F5F7" stroke-width="6"/><circle cx="116" cy="80" r="18" fill="#0B0D12" stroke="#F4F5F7" stroke-width="6"/><rect x="62" y="-20" width="34" height="22" rx="4" fill="#C6F432"/><text x="79" y="-3" fill="#0B0D12" font-size="18" font-weight="800" text-anchor="middle">L</text></g>
+<g transform="translate(372 270)"><rect width="230" height="112" rx="16" fill="#141821" stroke="#3A4256"/><text x="20" y="36" fill="#A3ABBD" font-size="17">Next lesson</text><text x="20" y="68" fill="#F4F5F7" font-size="24" font-weight="700">Sat, 10:00 AM</text><text x="20" y="94" fill="#C6F432" font-size="16">Booked</text></g>
+</svg>

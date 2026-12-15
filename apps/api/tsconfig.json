@@ -1,0 +1,7 @@
+{
+  "extends": "@nexatech/config/tsconfig.node.json",
+  "compilerOptions": {
+    "jsx": "react-jsx"
+  },
+  "include": ["src", "scripts", "tests", "vitest.config.ts"]
+}

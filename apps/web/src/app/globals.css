@@ -1,0 +1,72 @@
+@import 'tailwindcss';
+
+/* Design tokens. Components use these names and never hard-code a color. */
+@theme {
+  --color-*: initial;
+  --color-bg: #0b0d12;
+  --color-surface: #141821;
+  --color-surface2: #10131a;
+  --color-line: #232836;
+  --color-lineStrong: #3a4256;
+  --color-text: #f4f5f7;
+  --color-textSoft: #c9ceda;
+  --color-textMuted: #a3abbd;
+  --color-lime: #c6f432;
+  --color-violet: #8b7cff;
+  --color-violetBg: #151231;
+  --color-violetSurface: #1d1940;
+  --color-violetLine: #2e2766;
+  --color-coverLime: #1f2a0d;
+  --color-coverTeal: #0c2628;
+  --color-coverBrown: #2a1b12;
+  --color-danger: #ff6b6b;
+  --color-warning: #f2a86b;
+  --color-info: #6bd3f2;
+
+  --radius-card: 20px;
+  --radius-input: 12px;
+  --radius-pill: 999px;
+}
+
+@theme inline {
+  --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  body {
+    background: var(--color-bg);
+    color: var(--color-text);
+    line-height: 1.6;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  /* A solid edge for contrast, plus the soft 3px violet ring. */
+  :focus-visible {
+    outline: 1px solid var(--color-violet);
+    outline-offset: 1px;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-violet) 25%, transparent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation: none !important;
+      transition: none !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
