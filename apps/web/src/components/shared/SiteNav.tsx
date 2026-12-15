@@ -9,7 +9,7 @@ const ITEMS = [
   { href: '/projects', label: 'Work' },
   { href: '/about', label: 'About' },
   { href: '/blog', label: 'Blog' },
-  { href: '/#academy', label: 'Academy', badge: 'New' },
+  { href: '/academy', label: 'Academy', badge: 'New' },
 ];
 
 export function SiteNav() {

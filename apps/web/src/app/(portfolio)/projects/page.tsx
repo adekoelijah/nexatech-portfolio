@@ -33,7 +33,7 @@ export default function ProjectsPage() {
           </p>
         </div>
         <Button asChild variant="academy" className="shrink-0">
-          <Link href="/#academy">Browse courses</Link>
+          <Link href="/academy">Browse courses</Link>
         </Button>
       </div>
     </div>

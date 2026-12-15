@@ -7,6 +7,7 @@ import { projects } from '@/lib/projects';
 export default function sitemap(): MetadataRoute.Sitemap {
   const paths = [
     '',
+    '/academy',
     '/about',
     '/contact',
     '/blog',

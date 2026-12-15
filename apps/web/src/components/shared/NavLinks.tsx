@@ -15,7 +15,15 @@ export interface NavItem {
 }
 
 /** Inline links on wide screens and a disclosure menu on phones. */
-export function NavLinks({ items, children }: { items: NavItem[]; children?: ReactNode }) {
+export function NavLinks({
+  items,
+  children,
+  variant = 'portfolio',
+}: {
+  items: NavItem[];
+  children?: ReactNode;
+  variant?: 'portfolio' | 'academy';
+}) {
   const menu = useRef<HTMLDetailsElement>(null);
   const pathname = usePathname();
   const links = items.map((item) => {
@@ -30,7 +38,11 @@ export function NavLinks({ items, children }: { items: NavItem[]; children?: Rea
           onClick={() => menu.current?.removeAttribute('open')}
           className={cn(
             'flex min-h-11 items-center gap-2 rounded-input px-3 text-sm font-medium',
-            current ? 'text-lime' : 'text-textMuted hover:text-text',
+            current
+              ? variant === 'academy'
+                ? 'font-semibold text-text underline decoration-2 decoration-violet underline-offset-[14px]'
+                : 'text-lime'
+              : 'text-textMuted hover:text-text',
           )}
         >
           {item.label}

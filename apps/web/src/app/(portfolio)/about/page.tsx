@@ -156,7 +156,7 @@ export default function AboutPage() {
             </p>
           </div>
           <Button asChild variant="academy" className="shrink-0">
-            <Link href="/#academy">Explore courses</Link>
+            <Link href="/academy">Explore courses</Link>
           </Button>
         </div>
       </section>

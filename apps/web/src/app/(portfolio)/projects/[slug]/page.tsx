@@ -189,7 +189,7 @@ export default async function CaseStudyPage({ params }: Props) {
               The skills behind this project are taught at NexaTech Institute.
             </p>
             <Button asChild variant="academy" className="mt-5">
-              <Link href="/#academy">See the courses</Link>
+              <Link href="/academy">See the courses</Link>
             </Button>
           </aside>
         </div>

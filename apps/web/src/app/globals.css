@@ -6,6 +6,7 @@
   --color-bg: #0b0d12;
   --color-surface: #141821;
   --color-surface2: #10131a;
+  --color-surface3: #1c2130;
   --color-line: #232836;
   --color-lineStrong: #3a4256;
   --color-text: #f4f5f7;
@@ -16,6 +17,7 @@
   --color-violetBg: #151231;
   --color-violetSurface: #1d1940;
   --color-violetLine: #2e2766;
+  --color-academyLine: #4a4290;
   --color-coverLime: #1f2a0d;
   --color-coverTeal: #0c2628;
   --color-coverBrown: #2a1b12;
@@ -24,6 +26,8 @@
   --color-info: #6bd3f2;
 
   --radius-card: 20px;
+  --radius-panel: 24px;
+  --radius-band: 28px;
   --radius-input: 12px;
   --radius-pill: 999px;
 }

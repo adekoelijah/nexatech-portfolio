@@ -1,3 +1,4 @@
+import { CONTACT_KINDS } from '@nexatech/shared';
 import type { Metadata } from 'next';
 
 import { ContactForm } from '@/components/portfolio/ContactForm';
@@ -8,7 +9,13 @@ export const metadata: Metadata = {
   description: `Start a project with ${site.name}, ask about team training or NexaTech Institute courses.`,
 };
 
-export default function ContactPage() {
+export default async function ContactPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ kind?: string }>;
+}) {
+  const { kind } = await searchParams;
+  const initialKind = CONTACT_KINDS.find((option) => option === kind);
   return (
     <div className="mx-auto grid max-w-6xl gap-12 px-4 py-16 md:py-24 lg:grid-cols-[5fr_6fr]">
       <div className="min-w-0">
@@ -48,7 +55,7 @@ export default function ContactPage() {
       </div>
 
       <div className="min-w-0 self-start rounded-panel border border-line bg-surface p-6 md:p-10">
-        <ContactForm />
+        <ContactForm initialKind={initialKind} />
       </div>
     </div>
   );

@@ -17,7 +17,7 @@ const COLUMNS = [
   {
     title: 'Institute',
     links: [
-      { href: '/#academy', label: 'Courses' },
+      { href: '/academy', label: 'Courses' },
       { href: '/signup?intent=teach', label: 'Teach with us' },
       { href: '/signup', label: 'Create account' },
       { href: '/login', label: 'Sign in' },

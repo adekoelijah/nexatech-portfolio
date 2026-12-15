@@ -7,30 +7,32 @@ import { Logo } from './Logo';
 import { NavLinks } from './NavLinks';
 
 const ITEMS = [
-  { id: 'academy', href: '/academy', label: 'Academy' },
-  { id: 'courses', href: '/courses', label: 'Courses' },
-  { id: 'teach', href: '/teach', label: 'Teach' },
-] as const;
+  { href: '/academy', label: 'Academy' },
+  { href: '/courses', label: 'Courses' },
+  { href: '/courses?format=live', label: 'Live classes', current: false },
+  { href: '/teach', label: 'Teach on NexaTech' },
+  { href: '/', label: 'Portfolio', current: false },
+];
 
-export async function AcademyNav({ active }: { active?: (typeof ITEMS)[number]['id'] }) {
+export async function AcademyNav() {
   const user = await getOptionalSession();
 
   return (
-    <header className="relative border-b border-violetLine bg-violetBg">
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
+    <header className="relative z-30 border-b border-line bg-bg">
+      <div className="mx-auto flex max-w-[1240px] items-center justify-between px-4 py-3">
         <Logo variant="academy" />
-        <NavLinks items={ITEMS.map((item) => ({ ...item, current: item.id === active }))}>
+        <NavLinks items={ITEMS} variant="academy">
           {user ? (
-            <Button asChild variant="academy">
-              <Link href="/dashboard">My dashboard</Link>
+            <Button asChild>
+              <Link href="/dashboard">My learning</Link>
             </Button>
           ) : (
             <>
               <Button asChild variant="secondary">
-                <Link href="/login">Sign in</Link>
+                <Link href="/login">Log in</Link>
               </Button>
-              <Button asChild variant="academy">
-                <Link href="/signup">Join</Link>
+              <Button asChild>
+                <Link href="/signup">Sign up free</Link>
               </Button>
             </>
           )}

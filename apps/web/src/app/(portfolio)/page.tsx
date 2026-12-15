@@ -49,7 +49,7 @@ export default function HomePage() {
                 <a href="#work">View my work →</a>
               </Button>
               <Button asChild variant="secondary">
-                <a href="#academy">Join NexaTech Institute</a>
+                <Link href="/academy">Join NexaTech Institute</Link>
               </Button>
             </div>
           </div>
@@ -102,7 +102,7 @@ export default function HomePage() {
             </p>
           </div>
           <Button asChild variant="secondary" className="shrink-0 border-bg bg-bg text-text">
-            <a href="#academy">See the courses</a>
+            <Link href="/academy">See the courses</Link>
           </Button>
         </div>
       </section>

@@ -94,7 +94,7 @@ export default async function PostPage({ params }: Props) {
           The projects I write about become lessons at NexaTech Institute.
         </p>
         <Button asChild variant="academy" className="mt-5">
-          <Link href="/#academy">See the courses</Link>
+          <Link href="/academy">See the courses</Link>
         </Button>
       </aside>
 

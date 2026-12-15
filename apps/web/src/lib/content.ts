@@ -1,3 +1,5 @@
+import { academyCourses, formatNaira, lengthLabel } from './academy';
+
 /**
  * Copy for the portfolio. Testimonials, course prices and cohort dates are sample values:
  * replace them with real ones before the site goes live.
@@ -14,34 +16,15 @@ export const stack = [
   'Figma',
 ];
 
-export const courses = [
-  {
-    format: 'Live cohort',
-    level: 'Beginner',
-    title: 'Frontend Development with React',
-    summary: 'HTML, CSS, JavaScript and React. Build and deploy three portfolio projects.',
-    price: '₦120,000',
-    length: '12 weeks',
-  },
-  {
-    format: 'Self-paced',
-    level: 'Intermediate',
-    title: 'Backend with Node.js and MongoDB',
-    summary: 'APIs, databases, authentication and payments, taught through one real product.',
-    price: '₦85,000',
-    length: '8 weeks',
-  },
-  {
-    format: 'Live cohort',
-    level: 'Bootcamp',
-    title: 'Full-Stack Web Development',
-    summary:
-      'From first line of code to a shipped product, with weekly live classes and code reviews.',
-    price: '₦250,000',
-    length: '24 weeks',
-  },
-];
-
+/** The three courses on the portfolio home page. They come from the academy catalogue. */
+export const courses = academyCourses.slice(0, 3).map((course) => ({
+  format: course.format,
+  level: course.level,
+  title: course.title,
+  summary: course.summary,
+  price: formatNaira(course.priceNgn),
+  length: lengthLabel(course),
+}));
 export const cohort = {
   title: 'Full-Stack Web Development, live cohort',
   starts: 'Next cohort starts 1 February 2027',
