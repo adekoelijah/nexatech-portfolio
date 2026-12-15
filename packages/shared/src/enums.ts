@@ -69,5 +69,13 @@ export type LedgerType = (typeof LEDGER_TYPES)[number];
 export const PAYOUT_STATUSES = ['PENDING', 'SETTLED', 'FAILED'] as const;
 export type PayoutStatus = (typeof PAYOUT_STATUSES)[number];
 
-export const CONTACT_KINDS = ['WEB_APP', 'MOBILE', 'TEACHING', 'OTHER'] as const;
+export const CONTACT_KINDS = ['WEB_APP', 'WEBSITE', 'TRAINING', 'COURSE'] as const;
 export type ContactKind = (typeof CONTACT_KINDS)[number];
+
+/** What the contact form shows for each kind. */
+export const CONTACT_KIND_LABELS: Record<ContactKind, string> = {
+  WEB_APP: 'Web app',
+  WEBSITE: 'Website',
+  TRAINING: 'Team training',
+  COURSE: 'Course question',
+};

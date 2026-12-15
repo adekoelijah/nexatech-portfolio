@@ -7,7 +7,7 @@ import { NavLinks } from './NavLinks';
 
 const ITEMS = [
   { href: '/projects', label: 'Work' },
-  { href: '/#about', label: 'About' },
+  { href: '/about', label: 'About' },
   { href: '/#writing', label: 'Blog' },
   { href: '/#academy', label: 'Academy', badge: 'New' },
 ];
@@ -19,7 +19,7 @@ export function SiteNav() {
         <Logo variant="portfolio" />
         <NavLinks items={ITEMS}>
           <Button asChild>
-            <Link href="/#contact">Hire me</Link>
+            <Link href="/contact">Hire me</Link>
           </Button>
         </NavLinks>
       </div>

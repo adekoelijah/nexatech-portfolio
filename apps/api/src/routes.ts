@@ -4,6 +4,7 @@ import { isDatabaseConnected } from './config/db.js';
 import { AppError } from './lib/errors.js';
 import { sendData } from './lib/http.js';
 import { createAuthRouter } from './modules/auth/index.js';
+import { createPortfolioRouter } from './modules/portfolio/index.js';
 
 /** Mounts every module under /v1. */
 export function createRouter(): Router {
@@ -17,6 +18,7 @@ export function createRouter(): Router {
   });
 
   router.use('/auth', createAuthRouter());
+  router.use('/', createPortfolioRouter());
 
   return router;
 }

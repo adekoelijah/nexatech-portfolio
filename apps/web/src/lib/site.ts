@@ -4,15 +4,38 @@ export const site = {
   city: 'Lagos, Nigeria',
   /** Your GitHub username, e.g. 'octocat'. Turns on repository and profile links. */
   github: 'adekoelijah',
-  /** Shown as a button in the contact band once set. */
+  /** Shown on the contact page once set. */
   email: '',
+  /** Digits only with the country code, e.g. '2348012345678'. Shown on the contact page. */
+  whatsapp: '',
+  /** A scheduling link, e.g. a Calendly page. Shown on the contact page. */
+  bookingUrl: '',
+  /** How quickly you really answer, e.g. '24 hours'. Shown on the contact page. */
+  replyTime: '',
   linkedin: '',
   x: '',
+  /** Path or URL of your CV, e.g. '/cv.pdf' (put the file in public/). Shows "Download CV". */
+  cv: '',
 };
 
 export const githubProfile = site.github ? `https://github.com/${site.github}` : '';
 
-export const contactHref = site.email ? `mailto:${site.email}` : '#contact';
+/** Every "get in touch" button goes to the form, where the message is saved. */
+export const contactHref = '/contact';
+
+/** Rows on the contact page. Only the ones you have filled in above are shown. */
+export const contactChannels: { label: string; value: string; href: string }[] = [
+  ...(site.email ? [{ label: 'Email', value: site.email, href: `mailto:${site.email}` }] : []),
+  ...(site.bookingUrl
+    ? [{ label: 'Book a call', value: '30-minute intro call', href: site.bookingUrl }]
+    : []),
+  ...(site.whatsapp
+    ? [{ label: 'WhatsApp', value: `+${site.whatsapp}`, href: `https://wa.me/${site.whatsapp}` }]
+    : []),
+  ...(githubProfile
+    ? [{ label: 'GitHub', value: `github.com/${site.github}`, href: githubProfile }]
+    : []),
+];
 
 export const socialLinks = [
   { label: 'GitHub', href: githubProfile },

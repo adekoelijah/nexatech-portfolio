@@ -234,7 +234,7 @@ export default function HomePage() {
             <p className="mt-3">Tell me about it. I reply within 24 hours.</p>
           </div>
           <Button asChild variant="secondary" className="shrink-0 border-bg bg-bg text-text">
-            <a href={contactHref}>{site.email ? `Email ${site.email}` : 'Start a project'}</a>
+            <a href={contactHref}>Start a project</a>
           </Button>
         </div>
       </section>
