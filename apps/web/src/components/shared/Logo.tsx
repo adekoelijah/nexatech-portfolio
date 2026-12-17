@@ -2,7 +2,14 @@ import Link from 'next/link';
 
 import { cn } from '@/lib/utils';
 
-export function Logo({ variant }: { variant: 'portfolio' | 'academy' }) {
+export function Logo({
+  variant,
+  label = 'Institute',
+}: {
+  variant: 'portfolio' | 'academy';
+  /** The small word under the name. */
+  label?: string;
+}) {
   return (
     <Link
       href={variant === 'academy' ? '/academy' : '/'}
@@ -27,7 +34,7 @@ export function Logo({ variant }: { variant: 'portfolio' | 'academy' }) {
       <span className="flex flex-col leading-none">
         <span className="font-display text-lg font-bold">NexaTech</span>
         <span className="mt-0.5 text-[0.625rem] font-semibold tracking-[0.2em] text-textMuted uppercase">
-          Institute
+          {label}
         </span>
       </span>
     </Link>

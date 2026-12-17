@@ -2,7 +2,17 @@ import { NextResponse, type NextRequest } from 'next/server';
 
 import { env } from './lib/env';
 
-const PROTECTED = ['/dashboard', '/learn', '/live', '/certificates', '/instructor', '/admin'];
+const PROTECTED = [
+  '/dashboard',
+  '/learn',
+  '/live',
+  '/certificates',
+  '/my-courses',
+  '/assignments',
+  '/settings',
+  '/instructor',
+  '/admin',
+];
 
 /** Exchanges the refresh cookie for new session cookies, or returns null. */
 async function refresh(request: NextRequest): Promise<string[] | null> {

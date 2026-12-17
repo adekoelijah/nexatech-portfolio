@@ -44,6 +44,8 @@ const userSchema = new Schema(
     },
     instructor: instructorProfileSchema,
     deletedAt: Date,
+    suspendedAt: Date,
+    suspendedReason: String,
   },
   schemaOptions,
 );

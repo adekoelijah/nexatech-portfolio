@@ -21,7 +21,10 @@ const questionSchema = new Schema(
   { _id: false },
 );
 
-const quizSchema = new Schema({ questions: { type: [questionSchema], default: [] } }, { _id: false });
+const quizSchema = new Schema(
+  { questions: { type: [questionSchema], default: [] } },
+  { _id: false },
+);
 
 const lessonContentSchema = new Schema(
   {

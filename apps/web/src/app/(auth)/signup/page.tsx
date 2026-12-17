@@ -1,23 +1,18 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { redirect } from 'next/navigation';
 
-import { SignupForm } from '@/components/auth/SignupForm';
+import { SignupView } from '@/components/auth/SignupForm';
+import { getOptionalSession } from '@/lib/session';
 
-export const metadata: Metadata = { title: 'Create your account' };
+export const metadata: Metadata = {
+  title: 'Create your account',
+  description:
+    'Join NexaTech Institute to learn live, ship real projects and earn a certificate employers can verify.',
+};
 
 export default async function SignupPage({ searchParams }: PageProps<'/signup'>) {
-  const { intent } = await searchParams;
+  const [{ intent }, user] = await Promise.all([searchParams, getOptionalSession()]);
+  if (user) redirect('/dashboard');
 
-  return (
-    <div className="space-y-4">
-      <h1 className="text-4xl font-bold">Create your account</h1>
-      <SignupForm initialIntent={intent === 'teach' ? 'teach' : 'learn'} />
-      <p className="text-sm text-textMuted">
-        Already have an account?{' '}
-        <Link href="/login" className="inline-flex min-h-11 items-center underline">
-          Sign in
-        </Link>
-      </p>
-    </div>
-  );
+  return <SignupView initialIntent={intent === 'teach' ? 'teach' : 'learn'} />;
 }

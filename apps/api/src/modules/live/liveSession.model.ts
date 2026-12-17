@@ -21,6 +21,8 @@ const liveSessionSchema = new Schema(
     durationMin: { type: Number, required: true, min: 1 },
     roomName: { type: String, required: true },
     status: { type: String, enum: LIVE_SESSION_STATUSES, required: true, default: 'SCHEDULED' },
+    /** Learners an instructor removed. They cannot rejoin this class. */
+    removedUserIds: { type: [{ type: Schema.Types.ObjectId, ref: 'User' }], default: [] },
     egressId: String,
     recordingUrl: String,
     remindersSent: { type: remindersSchema, default: () => ({}) },

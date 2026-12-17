@@ -13,11 +13,13 @@
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.16",
+    "@livekit/components-react": "^2.9.26",
     "@nexatech/shared": "*",
     "@radix-ui/react-slot": "^1.5.3",
     "@tanstack/react-query": "^5.108.7",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "livekit-client": "^2.26.3",
     "lucide-react": "^1.91.0",
     "next": "^16.5.1",
     "react": "^19.3.1",

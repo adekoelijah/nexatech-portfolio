@@ -16,7 +16,13 @@ export async function submitContact(input: ContactInput, ip: string): Promise<vo
     return;
   }
 
-  const { company: _company, ...fields } = input;
+  const fields = {
+    name: input.name,
+    email: input.email,
+    kind: input.kind,
+    budget: input.budget,
+    message: input.message,
+  };
   await ContactMessage.create({ ...fields, ip });
 
   // The message is already saved, so a failed email must not fail the request.

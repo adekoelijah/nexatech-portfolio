@@ -11,6 +11,8 @@ const refreshTokenSchema = new Schema(
     ip: String,
     expiresAt: { type: Date, required: true },
     revokedAt: Date,
+    /** False for a session that should end when the browser closes. */
+    persistent: { type: Boolean, default: true },
   },
   schemaOptions,
 );

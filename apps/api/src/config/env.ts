@@ -21,6 +21,9 @@ const envSchema = z.object({
   JWT_ACCESS_SECRET: secret,
   REFRESH_TOKEN_PEPPER: secret,
   ADMIN_EMAIL: z.email().optional(),
+  // Instructor payout subaccounts and refunds. Without it, approvals skip the subaccount.
+  PAYSTACK_SECRET_KEY: optional,
+  PLATFORM_COMMISSION_BPS: z.coerce.number().int().min(0).max(10_000).default(2000),
   GOOGLE_CLIENT_ID: optional,
   GOOGLE_CLIENT_SECRET: optional,
   GITHUB_CLIENT_ID: optional,
@@ -29,6 +32,19 @@ const envSchema = z.object({
   EMAIL_FROM: z.string().default('NexaTech Institute <hello@example.com>'),
   UPSTASH_REDIS_REST_URL: z.url().optional(),
   UPSTASH_REDIS_REST_TOKEN: optional,
+  // Live classes. Without these the classroom says it is not available.
+  LIVEKIT_URL: z.url().optional(),
+  LIVEKIT_API_KEY: optional,
+  LIVEKIT_API_SECRET: optional,
+  // Class recordings are written to Cloudflare R2. Without these, recording is switched off.
+  R2_ACCOUNT_ID: optional,
+  R2_ACCESS_KEY_ID: optional,
+  R2_SECRET_ACCESS_KEY: optional,
+  R2_BUCKET: optional,
+  R2_PUBLIC_URL: z.url().optional(),
+  // Lesson videos are streamed from Bunny with signed links. Without these, no video plays.
+  BUNNY_STREAM_HOST: optional,
+  BUNNY_STREAM_TOKEN_KEY: optional,
 });
 
 export type Env = z.infer<typeof envSchema>;

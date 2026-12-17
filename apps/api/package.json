@@ -10,7 +10,11 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
+    "admin:grant": "tsx scripts/grant-admin.ts",
     "seed": "tsx scripts/seed.ts",
+    "seed:catalogue": "tsx scripts/seed-catalogue.ts",
+    "seed:demo": "tsx scripts/seed-demo.ts",
+    "dev:memory": "tsx scripts/dev-memory.ts",
     "sync-indexes": "tsx scripts/sync-indexes.ts"
   },
   "dependencies": {
@@ -24,6 +28,7 @@
     "express": "^5.3.0",
     "helmet": "^9.0.0",
     "jose": "^6.3.1",
+    "livekit-server-sdk": "^2.20.2",
     "mongoose": "^9.13.4",
     "pino": "^10.4.0",
     "pino-http": "^11.0.0",

@@ -14,7 +14,8 @@ import { currentUser } from '../../middleware/authenticate.js';
 import { validate } from '../../middleware/validate.js';
 import { findActiveById, toMe, type UserSummary } from '../users/index.js';
 import * as auth from './auth.service.js';
-import { clearSessionCookies, REFRESH_COOKIE, setSessionCookies } from './cookies.js';
+import { revokeAdminToken } from './adminSecurity.service.js';
+import { ADMIN_COOKIE, clearSessionCookies, REFRESH_COOKIE, setSessionCookies } from './cookies.js';
 import { endSession, rotateSession, startSession, type SessionMeta } from './session.service.js';
 
 export function sessionMeta(req: Request): SessionMeta {
@@ -26,8 +27,13 @@ function refreshCookie(req: Request): string | null {
   return typeof token === 'string' ? token : null;
 }
 
-export async function signIn(req: Request, res: Response, user: UserSummary): Promise<void> {
-  setSessionCookies(res, await startSession(user, sessionMeta(req)));
+export async function signIn(
+  req: Request,
+  res: Response,
+  user: UserSummary,
+  persistent = true,
+): Promise<void> {
+  setSessionCookies(res, await startSession(user, sessionMeta(req), persistent), persistent);
 }
 
 export async function signup(req: Request, res: Response): Promise<void> {
@@ -37,14 +43,17 @@ export async function signup(req: Request, res: Response): Promise<void> {
 }
 
 export async function login(req: Request, res: Response): Promise<void> {
-  const user = await auth.login(validate(loginSchema, req.body));
-  await signIn(req, res, user);
+  const input = validate(loginSchema, req.body);
+  const user = await auth.login(input);
+  await signIn(req, res, user, input.remember);
   sendData(res, toMe(user));
 }
 
 export async function logout(req: Request, res: Response): Promise<void> {
   const token = refreshCookie(req);
   if (token) await endSession(token);
+  const admin: unknown = req.cookies?.[ADMIN_COOKIE];
+  if (typeof admin === 'string') await revokeAdminToken(admin);
   clearSessionCookies(res);
   sendData(res, null);
 }
@@ -59,7 +68,7 @@ export async function refresh(req: Request, res: Response): Promise<void> {
     if (result.status === 'invalid') clearSessionCookies(res);
     throw unauthenticated('Your session has ended. Sign in again.');
   }
-  setSessionCookies(res, result.tokens);
+  setSessionCookies(res, result.tokens, result.persistent);
   sendData(res, toMe(result.user));
 }
 

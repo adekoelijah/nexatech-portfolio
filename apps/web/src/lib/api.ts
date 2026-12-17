@@ -22,16 +22,22 @@ interface RequestOptions<T> {
   schema?: z.ZodType<T>;
   /** Server only: the incoming request's cookies. */
   cookie?: string;
+  /** Server only: the browser's, which admin sessions are tied to. */
+  userAgent?: string;
 }
 
 /** For these, a 401 is the answer itself rather than an expired access token. */
 const NO_REFRESH = ['/auth/login', '/auth/signup', '/auth/refresh', '/auth/logout'];
 
-async function send(path: string, { method = 'GET', body, cookie }: RequestOptions<unknown>) {
+async function send(
+  path: string,
+  { method = 'GET', body, cookie, userAgent }: RequestOptions<unknown>,
+) {
   const isServer = typeof window === 'undefined';
   const headers = new Headers({ 'X-Requested-With': 'nexatech' });
   if (body !== undefined) headers.set('Content-Type', 'application/json');
   if (cookie) headers.set('Cookie', cookie);
+  if (userAgent) headers.set('User-Agent', userAgent);
 
   return fetch(`${isServer ? env.apiInternalUrl : env.apiUrl}${path}`, {
     method,

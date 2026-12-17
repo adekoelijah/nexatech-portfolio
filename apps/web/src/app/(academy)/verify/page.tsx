@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { redirect } from 'next/navigation';
 
 export const metadata: Metadata = {
   title: 'Verify a certificate',
@@ -10,12 +11,13 @@ export default async function VerifyPage({
 }: {
   searchParams: Promise<{ serial?: string }>;
 }) {
-  const serial = ((await searchParams).serial ?? '').trim().toUpperCase().slice(0, 20);
+  const serial = ((await searchParams).serial ?? '').trim().toUpperCase().slice(0, 40);
+  if (serial) redirect(`/verify/${encodeURIComponent(serial)}`);
   return (
     <div className="mx-auto max-w-xl px-4 py-20">
       <h1 className="text-4xl font-bold">Verify a certificate</h1>
       <p className="mt-4 text-textSoft">
-        Enter the serial number printed on the certificate, for example NXT-2026-0001.
+        Enter the serial number printed on the certificate, for example NXT-2026-0001-7F3K9Q.
       </p>
       <form action="/verify" method="get" className="mt-8 flex flex-col gap-3 sm:flex-row">
         <label htmlFor="serial" className="sr-only">
@@ -24,25 +26,15 @@ export default async function VerifyPage({
         <input
           id="serial"
           name="serial"
-          defaultValue={serial}
           required
-          pattern="NXT-[0-9]{4}-[0-9]{4}"
-          placeholder="NXT-2026-0001"
+          maxLength={40}
+          placeholder="NXT-2026-0001-7F3K9Q"
           className="min-h-12 flex-1 rounded-input border border-lineStrong bg-surface px-4 font-mono outline-none focus:border-violet focus:ring-4 focus:ring-violet/25"
         />
         <button type="submit" className="min-h-12 rounded-pill bg-lime px-6 font-semibold text-bg">
           Verify
         </button>
       </form>
-      {serial && (
-        <p
-          role="status"
-          className="mt-6 rounded-card border border-line bg-surface p-5 text-textSoft"
-        >
-          No certificate found for <span className="font-mono text-text">{serial}</span>. Check the
-          serial and try again.
-        </p>
-      )}
     </div>
   );
 }

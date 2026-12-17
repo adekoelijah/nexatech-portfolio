@@ -1,5 +1,7 @@
 /** Registry of every model, for index syncing and tests. Services import only their own module. */
-import { AuditLog } from './modules/admin/auditLog.model.js';
+import { AuditLog } from './modules/audit/auditLog.model.js';
+import { AdminMfa } from './modules/auth/adminMfa.model.js';
+import { AdminSession } from './modules/auth/adminSession.model.js';
 import { AuthToken } from './modules/auth/authToken.model.js';
 import { RefreshToken } from './modules/auth/refreshToken.model.js';
 import { Coupon } from './modules/billing/coupon.model.js';
@@ -24,6 +26,8 @@ import { ContactMessage } from './modules/portfolio/contactMessage.model.js';
 import { User } from './modules/users/user.model.js';
 
 export const models = [
+  AdminMfa,
+  AdminSession,
   Attendance,
   AuditLog,
   AuthToken,

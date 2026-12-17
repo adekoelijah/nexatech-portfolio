@@ -52,3 +52,52 @@ export function resetPasswordMail(to: string, actionUrl: string): Mail {
     footnote: 'This link works once and expires in 30 minutes. Ignore it if you did not ask.',
   });
 }
+
+export function teachApplicationMails(input: {
+  applicantEmail: string;
+  applicantName: string;
+  adminEmail?: string;
+  webOrigin: string;
+  headline: string;
+  topics: readonly string[];
+}): Mail[] {
+  const mails: Mail[] = [
+    actionMail(input.applicantEmail, 'We got your application to teach on NexaTech', {
+      heading: `Thanks, ${oneLine(input.applicantName, 60)}`,
+      message:
+        'Your application is in. We read every one and reply within 5 working days. If it is a fit, we will book a short call and set up your instructor account.',
+      actionLabel: 'Browse courses',
+      actionUrl: `${input.webOrigin}/courses`,
+      footnote: 'You can reply to this email if you want to add anything.',
+    }),
+  ];
+  if (input.adminEmail) {
+    mails.push(
+      actionMail(
+        input.adminEmail,
+        `New instructor application from ${oneLine(input.applicantName, 60)}`,
+        {
+          heading: 'New instructor application',
+          message: `${oneLine(input.headline, 120)}\n\nTopics: ${input.topics.join(', ')}\nFrom: ${oneLine(input.applicantName, 80)} <${input.applicantEmail}>`,
+          actionLabel: `Reply to ${oneLine(input.applicantName, 40)}`,
+          actionUrl: `mailto:${input.applicantEmail}`,
+          footnote: 'The full application is saved in the database.',
+        },
+      ),
+    );
+  }
+  return mails;
+}
+
+export function accountDecisionMail(
+  to: string,
+  input: { subject: string; heading: string; message: string; actionLabel: string; url: string },
+): Mail {
+  return actionMail(to, input.subject, {
+    heading: input.heading,
+    message: input.message,
+    actionLabel: input.actionLabel,
+    actionUrl: input.url,
+    footnote: 'Reply to this email if you have a question.',
+  });
+}

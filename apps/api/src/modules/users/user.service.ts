@@ -27,15 +27,19 @@ export function toMe(user: UserSummary): Me {
 }
 
 export function findActiveById(id: string): Promise<UserSummary | null> {
-  return User.findOne({ _id: id, deletedAt: null }).select(SUMMARY_FIELDS).lean();
+  return User.findOne({ _id: id, deletedAt: null, suspendedAt: null })
+    .select(SUMMARY_FIELDS)
+    .lean();
 }
 
 export function findActiveByEmail(email: string): Promise<UserSummary | null> {
-  return User.findOne({ email, deletedAt: null }).select(SUMMARY_FIELDS).lean();
+  return User.findOne({ email, deletedAt: null, suspendedAt: null }).select(SUMMARY_FIELDS).lean();
 }
 
 export function findWithPasswordByEmail(email: string) {
-  return User.findOne({ email, deletedAt: null }).select(`${SUMMARY_FIELDS} +passwordHash`).lean();
+  return User.findOne({ email, deletedAt: null, suspendedAt: null })
+    .select(`${SUMMARY_FIELDS} +passwordHash`)
+    .lean();
 }
 
 export function findByOAuth(
@@ -45,6 +49,7 @@ export function findByOAuth(
   return User.findOne({
     oauth: mongoose.trusted({ $elemMatch: { provider, providerId } }),
     deletedAt: null,
+    suspendedAt: null,
   })
     .select(SUMMARY_FIELDS)
     .lean();
@@ -109,4 +114,29 @@ export async function addOAuthAccount(
     { $push: { oauth: account } },
   );
   return result.modifiedCount === 1;
+}
+
+/** What the settings page needs to know. The password hash never leaves the auth module. */
+export function findAccount(userId: string) {
+  return User.findOne({ _id: userId, deletedAt: null })
+    .select(`${SUMMARY_FIELDS} oauth +passwordHash`)
+    .lean();
+}
+
+export async function updateName(userId: string, name: string): Promise<void> {
+  await User.updateOne({ _id: userId }, { $set: { name } });
+}
+
+/** Display names only, for showing who did something. */
+export async function findNamesByIds(ids: Types.ObjectId[]): Promise<Map<string, string>> {
+  const users = await User.find({ _id: mongoose.trusted({ $in: ids }) })
+    .select('name')
+    .lean();
+  return new Map(users.map((user) => [user._id.toString(), user.name]));
+}
+
+/** What every request needs to know now, whatever the access token said when it was signed. */
+export async function findAccessState(id: string): Promise<{ role: Role } | null> {
+  if (!mongoose.isValidObjectId(id)) return null;
+  return User.findOne({ _id: id, deletedAt: null, suspendedAt: null }).select('role').lean();
 }

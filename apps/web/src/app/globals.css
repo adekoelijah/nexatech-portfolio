@@ -2,8 +2,11 @@
 
 /* Design tokens. Components use these names and never hard-code a color. */
 @theme {
+  /* Clears Tailwind's palette, so every colour must be declared below this line. */
   --color-*: initial;
   --color-bg: #0b0d12;
+  /* Live classroom only. */
+  --color-bgDeep: #07080c;
   --color-surface: #141821;
   --color-surface2: #10131a;
   --color-surface3: #1c2130;
@@ -17,6 +20,7 @@
   --color-violetBg: #151231;
   --color-violetSurface: #1d1940;
   --color-violetLine: #2e2766;
+  --color-violetBody: #c4bdf5;
   --color-academyLine: #4a4290;
   --color-coverLime: #1f2a0d;
   --color-coverTeal: #0c2628;
@@ -24,6 +28,11 @@
   --color-danger: #ff6b6b;
   --color-warning: #f2a86b;
   --color-info: #6bd3f2;
+  /* The certificate is printed on light paper. */
+  --color-paper: #f7f6f1;
+  --color-paperInk: #0b0d12;
+  --color-paperMuted: #565b69;
+  --color-linkedin: #0a66c2;
 
   --radius-card: 20px;
   --radius-panel: 24px;
@@ -72,5 +81,40 @@
       transition: none !important;
       scroll-behavior: auto !important;
     }
+  }
+}
+
+/* Printing a certificate page prints only the certificate, filling one A4 landscape sheet. */
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 0;
+  }
+
+  html:has([data-certificate]),
+  body:has([data-certificate]) {
+    height: 210mm;
+    overflow: hidden;
+  }
+
+  body:has([data-certificate]) * {
+    visibility: hidden;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  [data-certificate],
+  body:has([data-certificate]) [data-certificate] * {
+    visibility: visible;
+  }
+
+  [data-certificate] {
+    position: fixed;
+    inset: 0 auto auto 0;
+    width: 297mm;
+  }
+
+  [data-certificate] > article {
+    border-radius: 0;
   }
 }

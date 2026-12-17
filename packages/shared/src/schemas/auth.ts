@@ -16,6 +16,8 @@ export type SignupInput = z.infer<typeof signupSchema>;
 export const loginSchema = z.strictObject({
   email: emailSchema,
   password: z.string().min(1, 'Enter your password').max(128),
+  /** Keep the session after the browser closes. Off by default. */
+  remember: z.boolean().default(false),
 });
 export type LoginInput = z.infer<typeof loginSchema>;
 

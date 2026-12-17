@@ -9,10 +9,13 @@ import { env } from '../../config/env.js';
 import { logger } from '../../config/logger.js';
 import { hashToken, randomToken } from '../../lib/ids.js';
 import { findActiveById, type UserSummary } from '../users/index.js';
+import { revokeAdminSessions } from './adminSecurity.service.js';
 import { RefreshToken } from './refreshToken.model.js';
 
 export const ACCESS_TTL_SECONDS = 15 * 60;
 export const REFRESH_TTL_SECONDS = 30 * 24 * 60 * 60;
+/** A session that is not remembered still expires on the server after a day. */
+export const SHORT_REFRESH_TTL_SECONDS = 24 * 60 * 60;
 /** Two requests racing to refresh the same token is not theft. See `rotateSession`. */
 export const ROTATION_GRACE_MS = 10_000;
 
@@ -54,6 +57,7 @@ async function issueTokens(
   user: { id: string; role: Role },
   family: string,
   meta: SessionMeta,
+  persistent: boolean,
 ): Promise<SessionTokens> {
   const refreshToken = randomToken();
   await RefreshToken.create({
@@ -61,17 +65,24 @@ async function issueTokens(
     tokenHash: hashToken(refreshToken),
     family,
     ...meta,
-    expiresAt: new Date(Date.now() + REFRESH_TTL_SECONDS * 1000),
+    persistent,
+    expiresAt: new Date(
+      Date.now() + (persistent ? REFRESH_TTL_SECONDS : SHORT_REFRESH_TTL_SECONDS) * 1000,
+    ),
   });
   return { accessToken: await signAccessToken(user.id, user.role), refreshToken };
 }
 
-export function startSession(user: UserSummary, meta: SessionMeta): Promise<SessionTokens> {
-  return issueTokens({ id: user._id.toString(), role: user.role }, randomUUID(), meta);
+export function startSession(
+  user: UserSummary,
+  meta: SessionMeta,
+  persistent = true,
+): Promise<SessionTokens> {
+  return issueTokens({ id: user._id.toString(), role: user.role }, randomUUID(), meta, persistent);
 }
 
 export type RotationResult =
-  | { status: 'rotated'; tokens: SessionTokens; user: UserSummary }
+  | { status: 'rotated'; tokens: SessionTokens; user: UserSummary; persistent: boolean }
   /** Another request rotated this token moments ago; the browser already has the new one. */
   | { status: 'raced' }
   | { status: 'invalid' };
@@ -108,8 +119,9 @@ export async function rotateSession(token: string, meta: SessionMeta): Promise<R
     { id: user._id.toString(), role: user.role },
     current.family,
     meta,
+    current.persistent !== false,
   );
-  return { status: 'rotated', tokens, user };
+  return { status: 'rotated', tokens, user, persistent: current.persistent !== false };
 }
 
 async function revokeFamily(family: string): Promise<void> {
@@ -124,5 +136,6 @@ export async function endSession(token: string): Promise<void> {
 }
 
 export async function endAllSessions(userId: string): Promise<void> {
+  await revokeAdminSessions(userId);
   await RefreshToken.updateMany({ userId, revokedAt: null }, { $set: { revokedAt: new Date() } });
 }

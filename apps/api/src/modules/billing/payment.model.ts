@@ -14,7 +14,8 @@ const couponSnapshotSchema = new Schema(
 const splitSchema = new Schema(
   {
     instructorId: { type: Schema.Types.ObjectId, ref: 'User', required: true },
-    subaccount: { type: String, required: true },
+    // Absent for a bank transfer: the platform holds the money and owes the instructor.
+    subaccount: String,
     commissionBps: { type: Number, required: true, min: 0, max: 10_000 },
   },
   { _id: false },
