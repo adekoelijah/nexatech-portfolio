@@ -24,6 +24,7 @@ export function createAuthRouter(): Router {
   router.post('/password/forgot', resetLimit, controller.forgotPassword);
   router.post('/password/reset', resetLimit, controller.resetPassword);
 
+  router.get('/oauth/providers', oauth.providers);
   router.get('/oauth/:provider', oauth.start);
   router.get('/oauth/:provider/callback', oauth.callback);
 

@@ -58,6 +58,15 @@ export interface OAuthProfile {
   emailVerified: boolean;
   name: string;
   image?: string;
+  /** The handle on the provider. Shown in settings, never trusted for anything. */
+  username?: string;
+}
+
+/** Which providers have credentials, so the web app only offers the ones that can work. */
+export function configuredProviders(): Record<OAuthProvider, boolean> {
+  return Object.fromEntries(
+    OAUTH_PROVIDERS.map((name) => [name, PROVIDERS[name].credentials() !== null]),
+  ) as Record<OAuthProvider, boolean>;
 }
 
 const redirectUri = (provider: OAuthProvider) =>
@@ -69,7 +78,7 @@ function credentials(provider: OAuthProvider) {
   return found;
 }
 
-/** Where to send the browser. `verifier` is the PKCE secret, which only Google needs. */
+/** Where to send the browser. `verifier` is the PKCE secret, sent to the provider as a hash. */
 export function authorizationUrl(provider: OAuthProvider, state: string, verifier: string): string {
   const { id } = credentials(provider);
   const url = new URL(PROVIDERS[provider].authorizeUrl);
@@ -77,15 +86,12 @@ export function authorizationUrl(provider: OAuthProvider, state: string, verifie
   url.searchParams.set('redirect_uri', redirectUri(provider));
   url.searchParams.set('scope', PROVIDERS[provider].scope);
   url.searchParams.set('state', state);
-  if (provider === 'google') {
-    url.searchParams.set('response_type', 'code');
-    url.searchParams.set('code_challenge_method', 'S256');
-    url.searchParams.set(
-      'code_challenge',
-      createHash('sha256').update(verifier).digest('base64url'),
-    );
-    url.searchParams.set('prompt', 'select_account');
-  }
+  url.searchParams.set('response_type', 'code');
+  // PKCE binds the code to this browser, so a code stolen in transit is useless. GitHub supports
+  // it too; a provider that ignored it would still be protected by `state`.
+  url.searchParams.set('code_challenge_method', 'S256');
+  url.searchParams.set('code_challenge', createHash('sha256').update(verifier).digest('base64url'));
+  if (provider === 'google') url.searchParams.set('prompt', 'select_account');
   return url.toString();
 }
 
@@ -96,7 +102,11 @@ async function getJson(url: string, init: RequestInit): Promise<unknown> {
   return response.json();
 }
 
-const tokenSchema = z.object({ access_token: z.string().min(1) });
+// GitHub answers a bad or reused code with 200 and an `error` field instead of an HTTP error.
+const tokenSchema = z.object({
+  access_token: z.string().min(1).optional(),
+  error: z.string().optional(),
+});
 
 async function exchangeCode(provider: OAuthProvider, code: string, verifier: string) {
   const { id, secret } = credentials(provider);
@@ -105,14 +115,25 @@ async function exchangeCode(provider: OAuthProvider, code: string, verifier: str
     client_secret: secret,
     code,
     redirect_uri: redirectUri(provider),
-    ...(provider === 'google' && { grant_type: 'authorization_code', code_verifier: verifier }),
+    grant_type: 'authorization_code',
+    code_verifier: verifier,
   });
   const json = await getJson(PROVIDERS[provider].tokenUrl, {
     method: 'POST',
     headers: { Accept: 'application/json', 'Content-Type': 'application/x-www-form-urlencoded' },
     body,
   });
-  return tokenSchema.parse(json).access_token;
+  const { access_token, error } = tokenSchema.parse(json);
+  if (!access_token) {
+    throw new AppError(
+      400,
+      'VALIDATION_ERROR',
+      error === 'bad_verification_code'
+        ? 'The sign-in request has expired. Try again.'
+        : 'The sign-in provider did not return a token',
+    );
+  }
+  return access_token;
 }
 
 const googleSchema = z.object({
@@ -172,6 +193,7 @@ async function githubProfile(token: string): Promise<OAuthProfile> {
     emailVerified: true,
     name: user.name?.trim() || user.login,
     image: user.avatar_url,
+    username: user.login,
   };
 }
 
@@ -213,7 +235,11 @@ export async function signInWithProvider(
     if (await claimVerifiedEmail(existing._id.toString(), { removePassword: true })) {
       await endAllSessions(existing._id.toString());
     }
-    await addOAuthAccount(existing._id.toString(), { provider, providerId: profile.providerId });
+    await addOAuthAccount(existing._id.toString(), {
+      provider,
+      providerId: profile.providerId,
+      username: profile.username,
+    });
     return existing;
   }
 
@@ -222,6 +248,34 @@ export async function signInWithProvider(
     email: profile.email,
     emailVerifiedAt: new Date(),
     image: profile.image,
-    oauth: [{ provider, providerId: profile.providerId }],
+    oauth: [{ provider, providerId: profile.providerId, username: profile.username }],
   });
+}
+
+/**
+ * Adds a provider to an account that is already signed in. The provider identity must not belong
+ * to anyone else, or one person could attach another person's GitHub to their own account.
+ */
+export async function linkProvider(
+  userId: string,
+  provider: OAuthProvider,
+  profile: OAuthProfile,
+): Promise<void> {
+  const owner = await findByOAuth(provider, profile.providerId);
+  if (owner && owner._id.toString() !== userId) {
+    throw new AppError(409, 'CONFLICT', 'That account is already connected to another user');
+  }
+  if (owner) return;
+  const added = await addOAuthAccount(userId, {
+    provider,
+    providerId: profile.providerId,
+    username: profile.username,
+  });
+  if (!added) {
+    throw new AppError(
+      409,
+      'CONFLICT',
+      'You already have a different account of that kind connected',
+    );
+  }
 }

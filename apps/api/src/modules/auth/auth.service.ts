@@ -32,7 +32,12 @@ export async function login({ email, password }: LoginInput): Promise<UserSummar
   const user = await findWithPasswordByEmail(email);
   const valid = await verifyPassword(user?.passwordHash, password);
   if (!user || !valid) {
-    throw new AppError(401, 'INVALID_CREDENTIALS', 'Email or password is incorrect');
+    // The same words for every failure, so this never reveals whether an address has an account.
+    throw new AppError(
+      401,
+      'INVALID_CREDENTIALS',
+      'Email or password is incorrect. If you signed in before with Google, GitHub or an email link, use that again, or reset your password.',
+    );
   }
   return user;
 }

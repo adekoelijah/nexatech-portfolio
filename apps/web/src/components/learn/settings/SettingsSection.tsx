@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 
+/** One card per topic: what it is, then the controls. */
 export function SettingsSection({
   id,
   title,
@@ -15,15 +16,15 @@ export function SettingsSection({
     <section
       id={id}
       aria-labelledby={`${id}-title`}
-      className="grid scroll-mt-6 gap-4 border-t border-line py-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-10"
+      className="scroll-mt-6 rounded-card border border-line bg-surface"
     >
-      <div>
+      <header className="border-b border-line px-5 py-4 sm:px-6">
         <h2 id={`${id}-title`} className="text-lg font-bold">
           {title}
         </h2>
-        <p className="mt-1 text-sm text-textMuted">{description}</p>
-      </div>
-      <div className="rounded-card border border-line bg-surface p-5 sm:p-6">{children}</div>
+        <p className="mt-0.5 text-sm text-textMuted">{description}</p>
+      </header>
+      <div className="p-5 sm:p-6">{children}</div>
     </section>
   );
 }

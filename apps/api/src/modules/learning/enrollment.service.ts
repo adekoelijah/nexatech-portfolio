@@ -1,6 +1,7 @@
-import type { LearnerCourse, SubmitAssignmentInput } from '@nexatech/shared';
+import type { EnrollResult, LearnerCourse, SubmitAssignmentInput } from '@nexatech/shared';
 import mongoose from 'mongoose';
 
+import { env } from '../../config/env.js';
 import { AppError, forbidden } from '../../lib/errors.js';
 import {
   countEnrollment,
@@ -9,22 +10,46 @@ import {
   listPublishedCourses,
 } from '../catalog/index.js';
 import { Enrollment } from './enrollment.model.js';
+import { resumeLesson } from './lesson.service.js';
 import { Submission } from './submission.model.js';
 
-/** Enrols a learner in a free course. The price is read from the database, never from the client. */
-export async function enrollFree(userId: string, courseSlug: string): Promise<void> {
+/**
+ * Choosing a course. The price is read from the database, never from the client.
+ *
+ * A free course opens at once. A paid one holds the learner's seat as PENDING: it appears on their
+ * list and they can start on the free lessons, and the rest opens when the payment is confirmed.
+ * Choosing again changes nothing.
+ */
+export async function enroll(userId: string, courseSlug: string): Promise<EnrollResult> {
   const course = await findPublishedBySlug(courseSlug);
   if (!course) throw new AppError(404, 'NOT_FOUND', 'This course is not open for enrollment yet');
-  if (course.price.ngn > 0) {
-    throw forbidden('This is a paid course. Online payment is not open yet.');
-  }
-  // Upsert, so pressing the button twice changes nothing.
-  const result = await Enrollment.updateOne(
+  const open = course.price.ngn === 0 || env.ENROLLMENT_WITHOUT_PAYMENT;
+
+  // An upsert, so pressing the button twice, or in two tabs, makes one enrollment.
+  const created = await Enrollment.updateOne(
     { userId, courseId: course._id },
-    { $setOnInsert: { status: 'ACTIVE' } },
+    { $setOnInsert: { status: open ? 'ACTIVE' : 'PENDING' } },
     { upsert: true },
   );
-  if (result.upsertedCount === 1) await countEnrollment(course._id);
+  if (created.upsertedCount === 1) {
+    if (open) await countEnrollment(course._id);
+  } else if (open) {
+    // A held seat becomes a real one once the course is open to this learner.
+    const promoted = await Enrollment.updateOne(
+      { userId, courseId: course._id, status: 'PENDING' },
+      { $set: { status: 'ACTIVE' } },
+    );
+    if (promoted.modifiedCount === 1) await countEnrollment(course._id);
+  }
+
+  const current = await Enrollment.findOne({ userId, courseId: course._id })
+    .select('status')
+    .lean();
+  if (current?.status === 'REFUNDED') {
+    throw forbidden('Your access to this course was refunded. Contact us to join again.');
+  }
+  const lessonId = await resumeLesson(userId, courseSlug).catch(() => null);
+  return { status: current?.status === 'PENDING' ? 'PENDING' : 'ACTIVE', lessonId };
 }
 
 export async function submitAssignment(
@@ -67,11 +92,14 @@ export async function submitAssignment(
 export async function listCourses(userId: string): Promise<LearnerCourse[]> {
   const [courses, enrollments] = await Promise.all([
     listPublishedCourses(),
-    Enrollment.find({ userId, status: mongoose.trusted({ $in: ['ACTIVE', 'COMPLETED'] }) })
-      .select('courseId')
+    Enrollment.find({
+      userId,
+      status: mongoose.trusted({ $in: ['PENDING', 'ACTIVE', 'COMPLETED'] }),
+    })
+      .select('courseId status')
       .lean(),
   ]);
-  const mine = new Set(enrollments.map((e) => e.courseId.toString()));
+  const state = new Map(enrollments.map((e) => [e.courseId.toString(), e.status]));
   return courses.map((course) => ({
     slug: course.slug,
     title: course.title,
@@ -81,6 +109,7 @@ export async function listCourses(userId: string): Promise<LearnerCourse[]> {
     track: course.trackName,
     lessons: course.modules.reduce((sum, module) => sum + module.lessons.length, 0),
     price: (course.price?.ngn ?? 0) / 100,
-    enrolled: mine.has(course._id.toString()),
+    enrolled: ['ACTIVE', 'COMPLETED'].includes(state.get(course._id.toString()) ?? ''),
+    state: (state.get(course._id.toString()) ?? 'NONE') as LearnerCourse['state'],
   }));
 }

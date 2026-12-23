@@ -1,4 +1,10 @@
-import type { Me, OAuthProvider, Role } from '@nexatech/shared';
+import type {
+  Me,
+  NotificationPrefs,
+  OAuthProvider,
+  Role,
+  UpdateProfileInput,
+} from '@nexatech/shared';
 import mongoose, { type Types } from 'mongoose';
 
 import { AppError } from '../../lib/errors.js';
@@ -61,7 +67,7 @@ export async function createUser(input: {
   passwordHash?: string;
   emailVerifiedAt?: Date;
   image?: string;
-  oauth?: { provider: OAuthProvider; providerId: string }[];
+  oauth?: { provider: OAuthProvider; providerId: string; username?: string }[];
 }): Promise<UserSummary> {
   try {
     const user = await User.create(input);
@@ -103,7 +109,7 @@ export async function setPasswordHash(userId: string, passwordHash: string): Pro
 /** Links a provider unless one of the same kind is already linked or the limit is reached. */
 export async function addOAuthAccount(
   userId: string,
-  account: { provider: OAuthProvider; providerId: string },
+  account: { provider: OAuthProvider; providerId: string; username?: string },
 ): Promise<boolean> {
   const result = await User.updateOne(
     {
@@ -116,15 +122,47 @@ export async function addOAuthAccount(
   return result.modifiedCount === 1;
 }
 
+/** Unlinks a provider. The caller makes sure another way to sign in remains. */
+export async function removeOAuthAccount(
+  userId: string,
+  provider: OAuthProvider,
+): Promise<boolean> {
+  const result = await User.updateOne({ _id: userId }, { $pull: { oauth: { provider } } });
+  return result.modifiedCount === 1;
+}
+
 /** What the settings page needs to know. The password hash never leaves the auth module. */
 export function findAccount(userId: string) {
   return User.findOne({ _id: userId, deletedAt: null })
-    .select(`${SUMMARY_FIELDS} oauth +passwordHash`)
+    .select(`${SUMMARY_FIELDS} oauth headline bio timezone notifications +passwordHash`)
     .lean();
 }
 
-export async function updateName(userId: string, name: string): Promise<void> {
-  await User.updateOne({ _id: userId }, { $set: { name } });
+/** An empty optional field is removed, so clearing a field really clears it. */
+export async function updateProfile(userId: string, input: UpdateProfileInput): Promise<void> {
+  const set: Record<string, string> = { name: input.name };
+  const unset: Record<string, 1> = {};
+  for (const key of ['headline', 'bio', 'timezone'] as const) {
+    const value = input[key];
+    if (value === undefined) continue;
+    if (value === '') unset[key] = 1;
+    else set[key] = value;
+  }
+  await User.updateOne(
+    { _id: userId },
+    { $set: set, ...(Object.keys(unset).length > 0 && { $unset: unset }) },
+  );
+}
+
+/** Only the switches that were sent change, so two tabs cannot overwrite each other. */
+export async function updateNotifications(
+  userId: string,
+  changes: Partial<NotificationPrefs>,
+): Promise<void> {
+  const set = Object.fromEntries(
+    Object.entries(changes).map(([key, value]) => [`notifications.${key}`, value]),
+  );
+  await User.updateOne({ _id: userId }, { $set: set });
 }
 
 /** Display names only, for showing who did something. */

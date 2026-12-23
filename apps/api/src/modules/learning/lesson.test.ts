@@ -106,7 +106,9 @@ describe('lesson page', () => {
     await agent.get('/v1/learning/courses/no-such-course/resume').expect(404);
 
     const stranger = await signIn('new@example.com');
-    await stranger.get(`/v1/learning/courses/${REACT}/resume`).expect(403);
+    // Without the course, the way in is its free lesson. Everything else stays shut.
+    const entry = await resume(stranger, REACT);
+    expect((await view(stranger, REACT, entry)).lesson.isFreePreview).toBe(true);
     await stranger.get(`/v1/learning/courses/${REACT}/lessons/${react.lesson.id}`).expect(403);
   });
 

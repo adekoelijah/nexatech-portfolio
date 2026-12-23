@@ -1,5 +1,5 @@
 import {
-  enrollFreeSchema,
+  enrollSchema,
   objectIdSchema,
   saveNoteSchema,
   submitAssignmentSchema,
@@ -34,9 +34,8 @@ export async function listCourses(req: Request, res: Response): Promise<void> {
 }
 
 export async function enroll(req: Request, res: Response): Promise<void> {
-  const { courseSlug } = validate(enrollFreeSchema, req.body);
-  await enrollments.enrollFree(currentUser(req).id, courseSlug);
-  sendData(res, null, 201);
+  const { courseSlug } = validate(enrollSchema, req.body);
+  sendData(res, await enrollments.enroll(currentUser(req).id, courseSlug), 201);
 }
 
 export async function submit(req: Request, res: Response): Promise<void> {

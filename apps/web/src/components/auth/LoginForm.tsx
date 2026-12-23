@@ -20,7 +20,7 @@ import { Field } from '@/components/ui/Field';
 import { useForgotPassword, useLogin, useMagicLink } from '@/features/useAuth';
 
 import { applyFieldErrors, errorMessage } from './formErrors';
-import { OAuthButtons } from './OAuthButtons';
+import { OAuthSection } from './OAuthButtons';
 
 type Mode = 'login' | 'reset' | 'reset-sent' | 'link-sent';
 
@@ -229,13 +229,7 @@ export function LoginView({ next, notice }: { next: string; notice?: string }) {
             {notice && <Alert>{notice}</Alert>}
             {magicLink.isError && <Alert>{errorMessage(magicLink.error)}</Alert>}
 
-            <OAuthButtons icons={false} />
-
-            <div className="flex items-center gap-4 text-xs text-textMuted" role="separator">
-              <span aria-hidden className="h-px flex-1 bg-line" />
-              or
-              <span aria-hidden className="h-px flex-1 bg-line" />
-            </div>
+            <OAuthSection icons={false} next={next} divider="or" />
 
             <form onSubmit={onSubmit} noValidate className="space-y-5">
               {login.isError && <Alert>{errorMessage(login.error)}</Alert>}

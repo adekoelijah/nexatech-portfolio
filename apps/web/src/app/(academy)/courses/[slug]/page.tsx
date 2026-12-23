@@ -4,10 +4,9 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 import { CoursePreview } from '@/components/academy/CoursePreview';
-import { EnrollFreeButton } from '@/components/academy/EnrollFreeButton';
+import { EnrollAction } from '@/components/academy/EnrollAction';
 import { SaveCourseButton } from '@/components/academy/SaveCourseButton';
 import { SyllabusAccordion } from '@/components/academy/SyllabusAccordion';
-import { Button } from '@/components/ui/Button';
 import {
   academyCourses,
   findCourse,
@@ -17,6 +16,8 @@ import {
   TRACKS,
   type AcademyCourse,
 } from '@/lib/academy';
+import { getLearnerCourses } from '@/lib/dashboard';
+import { getOptionalSession } from '@/lib/session';
 import { site } from '@/lib/site';
 
 export const dynamicParams = false;
@@ -62,6 +63,12 @@ export default async function CoursePage({ params }: { params: Promise<{ slug: s
   if (!course) notFound();
 
   const free = course.priceNgn === 0;
+  // What this visitor already has. Signed-out visitors, and an unreachable API, see the default.
+  const user = await getOptionalSession();
+  const state = user
+    ? ((await getLearnerCourses().catch(() => [])).find((c) => c.slug === course.slug)?.state ??
+      'NONE')
+    : 'NONE';
   const track = TRACKS.find((t) => t.slug === course.tracks[0]);
   const modules = course.modules.map((module) => ({
     title: module.title,
@@ -265,13 +272,7 @@ export default async function CoursePage({ params }: { params: Promise<{ slug: s
             </dl>
 
             <div className="mt-5 space-y-3">
-              {free ? (
-                <EnrollFreeButton slug={course.slug} />
-              ) : (
-                <Button asChild variant="primary" block className="min-h-13">
-                  <Link href={`/contact?kind=COURSE&course=${course.slug}`}>Enroll now</Link>
-                </Button>
-              )}
+              <EnrollAction slug={course.slug} free={free} state={state} signedIn={Boolean(user)} />
               <SaveCourseButton slug={course.slug} />
             </div>
 
@@ -291,11 +292,13 @@ export default async function CoursePage({ params }: { params: Promise<{ slug: s
                 </li>
               ))}
             </ul>
-            <p className="mt-5 flex items-start gap-2 text-xs text-textMuted">
-              <Lock aria-hidden className="mt-0.5 size-3.5 shrink-0" />
-              Online payment opens soon. Enrolling sends us a message and we reply with how to pay,
-              or write to {site.email}.
-            </p>
+            {!free && (
+              <p className="mt-5 flex items-start gap-2 text-xs text-textMuted">
+                <Lock aria-hidden className="mt-0.5 size-3.5 shrink-0" />
+                Online payment opens soon. Enrolling holds your seat and opens the free lesson. The
+                rest opens once your payment is confirmed. Questions? Write to {site.email}.
+              </p>
+            )}
           </div>
         </aside>
       </div>

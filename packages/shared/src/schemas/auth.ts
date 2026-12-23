@@ -37,5 +37,8 @@ export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
 export const oauthProviderParamsSchema = z.strictObject({ provider: z.enum(OAUTH_PROVIDERS) });
 
 export const oauthStartQuerySchema = z.strictObject({
-  intent: z.enum(SIGNUP_INTENTS).default('learn'),
+  /** `link` adds the provider to the signed-in account instead of signing in. */
+  intent: z.enum([...SIGNUP_INTENTS, 'link']).default('learn'),
+  /** Where to land afterwards. Must be a path on this site. */
+  next: z.string().max(200).optional(),
 });

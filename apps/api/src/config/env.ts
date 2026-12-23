@@ -23,6 +23,12 @@ const envSchema = z.object({
   ADMIN_EMAIL: z.email().optional(),
   // Instructor payout subaccounts and refunds. Without it, approvals skip the subaccount.
   PAYSTACK_SECRET_KEY: optional,
+  // Lets learners start paid courses without paying, for testing or a free beta. Keep it off once
+  // payments are live: it removes the payment step.
+  ENROLLMENT_WITHOUT_PAYMENT: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((value) => value === 'true'),
   PLATFORM_COMMISSION_BPS: z.coerce.number().int().min(0).max(10_000).default(2000),
   GOOGLE_CLIENT_ID: optional,
   GOOGLE_CLIENT_SECRET: optional,

@@ -1,4 +1,4 @@
-import { OAUTH_PROVIDERS, ROLES } from '@nexatech/shared';
+import { DEFAULT_NOTIFICATIONS, OAUTH_PROVIDERS, ROLES } from '@nexatech/shared';
 import { model, Schema, type InferSchemaType } from 'mongoose';
 
 import { schemaOptions } from '../../lib/schema.js';
@@ -9,6 +9,19 @@ const oauthAccountSchema = new Schema(
   {
     provider: { type: String, enum: OAUTH_PROVIDERS, required: true },
     providerId: { type: String, required: true },
+    /** The handle on the provider, for display only. Never used to find an account. */
+    username: { type: String, maxlength: 100 },
+    linkedAt: { type: Date, default: Date.now },
+  },
+  { _id: false },
+);
+
+const notificationsSchema = new Schema(
+  {
+    courseUpdates: { type: Boolean, default: DEFAULT_NOTIFICATIONS.courseUpdates },
+    liveClasses: { type: Boolean, default: DEFAULT_NOTIFICATIONS.liveClasses },
+    assignmentFeedback: { type: Boolean, default: DEFAULT_NOTIFICATIONS.assignmentFeedback },
+    productNews: { type: Boolean, default: DEFAULT_NOTIFICATIONS.productNews },
   },
   { _id: false },
 );
@@ -43,6 +56,10 @@ const userSchema = new Schema(
       },
     },
     instructor: instructorProfileSchema,
+    headline: { type: String, trim: true, maxlength: 80 },
+    bio: { type: String, trim: true, maxlength: 300 },
+    timezone: { type: String, trim: true, maxlength: 64 },
+    notifications: { type: notificationsSchema, default: () => ({}) },
     deletedAt: Date,
     suspendedAt: Date,
     suspendedReason: String,

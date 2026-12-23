@@ -1,11 +1,20 @@
-import { changePasswordSchema, updateProfileSchema } from '@nexatech/shared';
+import {
+  changePasswordSchema,
+  oauthProviderParamsSchema,
+  updatePreferencesSchema,
+  updateProfileSchema,
+} from '@nexatech/shared';
 import type { Request, Response } from 'express';
 import { z } from 'zod';
 
 import { sendData } from '../../lib/http.js';
 import { currentUser } from '../../middleware/authenticate.js';
 import { validate } from '../../middleware/validate.js';
-import { findActiveById, updateName } from '../users/index.js';
+import {
+  findActiveById,
+  updateNotifications,
+  updateProfile as saveProfile,
+} from '../users/index.js';
 import * as account from './account.service.js';
 import { signIn } from './auth.controller.js';
 import { REFRESH_COOKIE } from './cookies.js';
@@ -23,7 +32,19 @@ export async function get(req: Request, res: Response): Promise<void> {
 }
 
 export async function updateProfile(req: Request, res: Response): Promise<void> {
-  await updateName(currentUser(req).id, validate(updateProfileSchema, req.body).name);
+  await saveProfile(currentUser(req).id, validate(updateProfileSchema, req.body));
+  sendData(res, null);
+}
+
+export async function updatePreferences(req: Request, res: Response): Promise<void> {
+  const { notifications } = validate(updatePreferencesSchema, req.body);
+  await updateNotifications(currentUser(req).id, notifications);
+  sendData(res, null);
+}
+
+export async function disconnect(req: Request, res: Response): Promise<void> {
+  const { provider } = validate(oauthProviderParamsSchema, req.params);
+  await account.disconnectProvider(currentUser(req).id, provider);
   sendData(res, null);
 }
 

@@ -1,9 +1,14 @@
-import type { Account, ChangePasswordInput } from '@nexatech/shared';
+import {
+  DEFAULT_NOTIFICATIONS,
+  type Account,
+  type ChangePasswordInput,
+  type OAuthProvider,
+} from '@nexatech/shared';
 import mongoose from 'mongoose';
 
 import { hashToken } from '../../lib/ids.js';
 import { AppError, unauthenticated } from '../../lib/errors.js';
-import { findAccount, setPasswordHash } from '../users/index.js';
+import { findAccount, removeOAuthAccount, setPasswordHash } from '../users/index.js';
 import { hashPassword, verifyPassword } from './password.js';
 import { RefreshToken } from './refreshToken.model.js';
 import { endAllSessions } from './session.service.js';
@@ -71,9 +76,18 @@ export async function getAccount(userId: string, refreshToken: string | null): P
   return {
     name: user.name,
     email: user.email,
+    image: user.image ?? null,
     emailVerified: Boolean(user.emailVerifiedAt),
     hasPassword: Boolean(user.passwordHash),
     providers: user.oauth.map((account) => account.provider),
+    connections: user.oauth.map((account) => ({
+      provider: account.provider,
+      username: account.username ?? null,
+    })),
+    headline: user.headline ?? '',
+    bio: user.bio ?? '',
+    timezone: user.timezone ?? '',
+    notifications: { ...DEFAULT_NOTIFICATIONS, ...user.notifications },
     sessions: [...sessions.values()].sort((a, b) => Number(b.current) - Number(a.current)),
   };
 }
@@ -124,4 +138,20 @@ export async function revokeSessions(
     },
     { $set: { revokedAt: new Date() } },
   );
+}
+
+/**
+ * Unlinks a sign-in provider. Refused when it is the only way left to sign in, so nobody locks
+ * themselves out of their own account.
+ */
+export async function disconnectProvider(userId: string, provider: OAuthProvider): Promise<void> {
+  const user = await requireAccount(userId);
+  if (!user.oauth.some((account) => account.provider === provider)) {
+    throw new AppError(404, 'NOT_FOUND', 'That account is not connected');
+  }
+  const otherMethods = user.oauth.filter((account) => account.provider !== provider).length;
+  if (!user.passwordHash && otherMethods === 0) {
+    throw new AppError(400, 'BAD_REQUEST', 'Set a password first, so you can still sign in');
+  }
+  await removeOAuthAccount(userId, provider);
 }

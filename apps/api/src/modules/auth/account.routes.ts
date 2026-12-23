@@ -13,6 +13,8 @@ export function createAccountRouter(): Router {
   router.use(authenticate);
   router.get('/', controller.get);
   router.patch('/', writeLimit, controller.updateProfile);
+  router.patch('/preferences', writeLimit, controller.updatePreferences);
+  router.delete('/connections/:provider', writeLimit, controller.disconnect);
   router.post('/password', passwordLimit, controller.changePassword);
   router.delete('/sessions', writeLimit, controller.revokeOthers);
   router.delete('/sessions/:id', writeLimit, controller.revokeOne);

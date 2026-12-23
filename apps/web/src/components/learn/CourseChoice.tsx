@@ -7,7 +7,7 @@ import { useRouter } from 'next/navigation';
 
 import { errorMessage } from '@/components/auth/formErrors';
 import { Button } from '@/components/ui/Button';
-import { useEnrollFree } from '@/features/useLearning';
+import { useEnroll } from '@/features/useLearning';
 
 const title = (value: string) => value.charAt(0) + value.slice(1).toLowerCase().replace(/_/g, ' ');
 const naira = new Intl.NumberFormat('en-NG', {
@@ -16,7 +16,7 @@ const naira = new Intl.NumberFormat('en-NG', {
   maximumFractionDigits: 0,
 });
 
-/** A course the learner can pick. Free ones enrol here; paid ones are arranged with the team. */
+/** A course the learner can pick. Choosing it goes straight into its first lesson. */
 export function CourseChoice({
   course,
   completed = false,
@@ -24,7 +24,7 @@ export function CourseChoice({
   course: LearnerCourse;
   completed?: boolean;
 }) {
-  const enroll = useEnrollFree();
+  const enroll = useEnroll();
   const router = useRouter();
   const busy = enroll.isPending || enroll.isSuccess;
 
@@ -48,28 +48,36 @@ export function CourseChoice({
       <div className="mt-auto pt-4">
         {course.enrolled ? (
           <Button asChild variant="secondary" block>
-            <Link href={`/courses/${course.slug}`}>
+            <Link href={`/learn/${course.slug}`}>
               <Check aria-hidden className="size-4 text-lime" />{' '}
               {completed ? 'Completed' : 'Enrolled'}
               <span className="sr-only"> in {course.title}</span>
             </Link>
           </Button>
-        ) : course.price === 0 ? (
+        ) : course.state === 'PENDING' ? (
+          <Button asChild variant="academy" block>
+            <Link href={`/learn/${course.slug}`}>
+              Seat held · Start free lesson<span className="sr-only"> of {course.title}</span>
+            </Link>
+          </Button>
+        ) : (
           <Button
             block
             disabled={busy}
             onClick={() =>
-              enroll.mutate({ courseSlug: course.slug }, { onSuccess: () => router.refresh() })
+              enroll.mutate(
+                { courseSlug: course.slug },
+                {
+                  onSuccess: (result) =>
+                    router.push(
+                      result.lessonId ? `/learn/${course.slug}/${result.lessonId}` : '/my-courses',
+                    ),
+                },
+              )
             }
           >
-            {busy ? 'Enrolling…' : 'Enroll for free'}
-            <span className="sr-only">in {course.title}</span>
-          </Button>
-        ) : (
-          <Button asChild variant="academy" block>
-            <Link href="/contact">
-              Request a place<span className="sr-only"> on {course.title}</span>
-            </Link>
+            {busy ? 'Enrolling…' : course.price === 0 ? 'Enroll for free' : 'Enroll now'}
+            <span className="sr-only"> in {course.title}</span>
           </Button>
         )}
         {enroll.isError && (

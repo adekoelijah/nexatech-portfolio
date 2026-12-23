@@ -4,10 +4,20 @@ import { COURSE_FORMATS, COURSE_LEVELS } from '../enums.js';
 
 import { objectIdSchema } from './common.js';
 
-export const enrollFreeSchema = z.strictObject({
+export const enrollSchema = z.strictObject({
   courseSlug: z.string().regex(/^[a-z0-9-]{1,120}$/, 'Unknown course'),
 });
-export type EnrollFreeInput = z.infer<typeof enrollFreeSchema>;
+export type EnrollInput = z.infer<typeof enrollSchema>;
+
+/**
+ * What choosing a course did. The server decides: a free course is ACTIVE straight away, a paid
+ * one is PENDING until the payment is confirmed. `lessonId` is where the learner can start now.
+ */
+export const enrollResultSchema = z.object({
+  status: z.enum(['ACTIVE', 'PENDING']),
+  lessonId: objectIdSchema.nullable(),
+});
+export type EnrollResult = z.infer<typeof enrollResultSchema>;
 
 export const submitAssignmentSchema = z.strictObject({
   lessonId: objectIdSchema,
@@ -107,6 +117,8 @@ export const learnerCoursesSchema = z.array(
     /** In naira. */
     price: z.number(),
     enrolled: z.boolean(),
+    /** PENDING: a seat is held and payment is awaited. */
+    state: z.enum(['NONE', 'PENDING', 'ACTIVE', 'COMPLETED']),
   }),
 );
 export type LearnerCourse = z.infer<typeof learnerCoursesSchema>[number];

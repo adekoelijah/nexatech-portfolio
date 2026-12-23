@@ -1,6 +1,6 @@
 'use client';
 
-import type { EnrollFreeInput, SubmitAssignmentInput } from '@nexatech/shared';
+import { enrollResultSchema, type EnrollInput, type SubmitAssignmentInput } from '@nexatech/shared';
 import { useMutation } from '@tanstack/react-query';
 
 import { apiFetch } from '@/lib/api';
@@ -16,8 +16,9 @@ export const useReadNotifications = () =>
     mutationFn: () => apiFetch('/learning/notifications/read', { method: 'POST' }),
   });
 
-export const useEnrollFree = () =>
+/** The server decides what enrolling means: a free course opens, a paid one holds a seat. */
+export const useEnroll = () =>
   useMutation({
-    mutationFn: (body: EnrollFreeInput) =>
-      apiFetch('/learning/enrollments', { method: 'POST', body }),
+    mutationFn: (body: EnrollInput) =>
+      apiFetch('/learning/enrollments', { method: 'POST', body, schema: enrollResultSchema }),
   });

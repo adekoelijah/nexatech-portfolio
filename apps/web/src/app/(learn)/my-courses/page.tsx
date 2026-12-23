@@ -12,7 +12,8 @@ export const metadata: Metadata = { title: 'My courses' };
 
 export default async function MyCoursesPage() {
   const [{ courses }, catalogue] = await Promise.all([getDashboard(), getLearnerCourses()]);
-  const available = catalogue.filter((course) => !course.enrolled);
+  const held = catalogue.filter((course) => course.state === 'PENDING');
+  const available = catalogue.filter((course) => !course.enrolled && course.state !== 'PENDING');
   const finished = catalogue.filter(
     (course) => course.enrolled && !courses.some((active) => active.slug === course.slug),
   );
@@ -40,6 +41,22 @@ export default async function MyCoursesPage() {
           </EmptyState>
         )}
       </section>
+
+      {held.length > 0 && (
+        <section aria-labelledby="held-title" className="mt-10">
+          <h2 id="held-title" className="text-xl font-bold">
+            Seat held
+          </h2>
+          <p className="mt-1 mb-4 text-sm text-textMuted">
+            These open fully once your payment is confirmed. You can start on the free lesson now.
+          </p>
+          <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {held.map((course) => (
+              <CourseChoice key={course.slug} course={course} />
+            ))}
+          </ul>
+        </section>
+      )}
 
       {finished.length > 0 && (
         <section aria-labelledby="finished-title" className="mt-10">

@@ -46,16 +46,24 @@ export async function loadCourse(slug: string): Promise<CourseWithAccess> {
   return course;
 }
 
-/** The lesson to open when the learner picks a course: the first unfinished one. */
+/**
+ * The lesson to open when the learner picks a course: the first unfinished one. Someone who does
+ * not have the course yet, or has not paid, starts on its free lesson.
+ */
 export async function resumeLesson(userId: string, slug: string): Promise<string> {
   const course = await loadCourse(slug);
   const enrollment = await findActiveEnrollment(userId, course._id);
-  if (!enrollment) throw forbidden('Enroll in this course to open its lessons');
   const lessons = outline(course);
-  const done = completedIds(enrollment.progress);
-  const next = lessons.find((l) => !done.has(l.lesson._id.toString())) ?? lessons[0];
-  if (!next) throw new AppError(404, 'NOT_FOUND', 'This course has no lessons yet');
-  return next.lesson._id.toString();
+  if (enrollment) {
+    const done = completedIds(enrollment.progress);
+    const next = lessons.find((l) => !done.has(l.lesson._id.toString())) ?? lessons[0];
+    if (!next) throw new AppError(404, 'NOT_FOUND', 'This course has no lessons yet');
+    return next.lesson._id.toString();
+  }
+  const free =
+    course.status === 'PUBLISHED' ? lessons.find((l) => l.lesson.isFreePreview) : undefined;
+  if (!free) throw forbidden('Enroll in this course to open its lessons');
+  return free.lesson._id.toString();
 }
 
 export async function getLessonView(

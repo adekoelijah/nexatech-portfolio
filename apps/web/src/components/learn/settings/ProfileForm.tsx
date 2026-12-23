@@ -1,74 +1,144 @@
 'use client';
 
-import { updateProfileSchema } from '@nexatech/shared';
+import { updateProfileSchema, type Account } from '@nexatech/shared';
 import { useRouter } from 'next/navigation';
-import { useState, type FormEvent } from 'react';
+import { useState, type ChangeEvent, type FormEvent } from 'react';
 
 import { errorMessage } from '@/components/auth/formErrors';
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { Field } from '@/components/ui/Field';
+import { Select, Textarea } from '@/components/ui/Select';
 import { useUpdateProfile } from '@/features/useAccount';
+import { ApiRequestError } from '@/lib/api';
 
-export function ProfileForm({
-  name,
-  email,
-  verified,
-}: {
-  name: string;
-  email: string;
-  verified: boolean;
-}) {
-  const [value, setValue] = useState(name);
-  const [error, setError] = useState<string>();
+import { TIMEZONES } from './timezones';
+
+type Saved = Pick<Account, 'name' | 'headline' | 'bio' | 'timezone'>;
+type Errors = Partial<Record<keyof Saved, string>> & { form?: string };
+
+export function ProfileForm({ saved }: { saved: Saved }) {
+  const [values, setValues] = useState<Saved>(saved);
+  // The last values the server accepted, so "unchanged" follows what was really saved.
+  const [baseline, setBaseline] = useState<Saved>(saved);
+  const [extraZone, setExtraZone] = useState<string>();
+  const [errors, setErrors] = useState<Errors>({});
   const update = useUpdateProfile();
   const router = useRouter();
 
+  const dirty = (Object.keys(values) as (keyof Saved)[]).some(
+    (key) => values[key].trim() !== baseline[key],
+  );
+  const zones = [...TIMEZONES, ...[baseline.timezone, extraZone].filter(Boolean)].filter(
+    (zone, index, all) => zone && all.indexOf(zone) === index,
+  ) as string[];
+
+  const set = (key: keyof Saved, value: string) => {
+    setValues((current) => ({ ...current, [key]: value }));
+    update.reset();
+  };
+
+  function detectZone() {
+    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if (!zone) return;
+    setExtraZone(zone);
+    set('timezone', zone);
+  }
+
   function save(event: FormEvent) {
     event.preventDefault();
-    const parsed = updateProfileSchema.safeParse({ name: value });
+    const parsed = updateProfileSchema.safeParse(values);
     if (!parsed.success) {
-      setError(parsed.error.issues[0]?.message);
+      const next: Errors = {};
+      for (const issue of parsed.error.issues) {
+        const key = issue.path[0] as keyof Saved;
+        next[key] ??= issue.message;
+      }
+      setErrors(next);
       return;
     }
-    setError(undefined);
+    setErrors({});
     update.mutate(parsed.data, {
-      // The sidebar and greeting show the name too.
-      onSuccess: () => router.refresh(),
-      onError: (failure) => setError(errorMessage(failure)),
+      onSuccess: () => {
+        setBaseline({
+          name: parsed.data.name,
+          headline: parsed.data.headline ?? '',
+          bio: parsed.data.bio ?? '',
+          timezone: parsed.data.timezone ?? '',
+        });
+        // The sidebar and greeting show the name too.
+        router.refresh();
+      },
+      onError: (failure) =>
+        setErrors(
+          failure instanceof ApiRequestError && failure.fields
+            ? failure.fields
+            : { form: errorMessage(failure) },
+        ),
     });
   }
 
   return (
-    <form onSubmit={save} noValidate className="space-y-4">
+    <form onSubmit={save} noValidate className="space-y-5">
       <Field
         label="Full name"
         autoComplete="name"
         hint="This is the name printed on your certificates."
-        value={value}
-        onChange={(event) => {
-          setValue(event.target.value);
-          update.reset();
-        }}
-        error={error}
+        value={values.name}
+        onChange={(event) => set('name', event.target.value)}
+        error={errors.name}
+      />
+      <Field
+        label="Headline"
+        autoComplete="organization-title"
+        placeholder="Frontend developer in Lagos"
+        hint="A short line instructors see beside your name. Optional."
+        value={values.headline}
+        onChange={(event) => set('headline', event.target.value)}
+        error={errors.headline}
       />
       <div>
-        <p className="mb-1.5 text-sm font-medium text-textSoft">Email address</p>
-        <p className="flex flex-wrap items-center justify-between gap-2 rounded-input border border-line bg-bg px-4 py-2.5">
-          <span className="min-w-0 break-all">{email}</span>
-          <span
-            className={
-              verified
-                ? 'rounded-pill bg-lime/15 px-2.5 py-1 text-xs font-semibold text-lime'
-                : 'rounded-pill bg-warning/15 px-2.5 py-1 text-xs font-semibold text-warning'
-            }
-          >
-            {verified ? 'Verified' : 'Not verified'}
-          </span>
+        <Textarea
+          label="About you"
+          rows={4}
+          maxLength={300}
+          className="min-h-28 bg-surface"
+          placeholder="What are you learning, and what do you want to build?"
+          value={values.bio}
+          onChange={(event: ChangeEvent<HTMLTextAreaElement>) => set('bio', event.target.value)}
+          error={errors.bio}
+        />
+        <p className="mt-1 text-right text-xs text-textMuted" aria-live="off">
+          {values.bio.length}/300
         </p>
       </div>
+      <div className="space-y-2">
+        <Select
+          label="Time zone"
+          className="bg-surface"
+          value={values.timezone}
+          onChange={(event: ChangeEvent<HTMLSelectElement>) => set('timezone', event.target.value)}
+          error={errors.timezone}
+        >
+          <option value="">Not set</option>
+          {zones.map((zone) => (
+            <option key={zone} value={zone}>
+              {zone.replace(/_/g, ' ')}
+            </option>
+          ))}
+        </Select>
+        <button
+          type="button"
+          onClick={detectZone}
+          className="min-h-11 cursor-pointer text-sm font-semibold text-violet hover:opacity-80"
+        >
+          Use my current time zone
+        </button>
+        <p className="text-[13px] text-textMuted">Live class times are shown in this zone.</p>
+      </div>
+      {errors.form && <Alert>{errors.form}</Alert>}
       {update.isSuccess && <Alert tone="success">Your profile has been saved.</Alert>}
-      <Button type="submit" variant="academy" disabled={update.isPending || value.trim() === name}>
+      <Button type="submit" variant="academy" disabled={update.isPending || !dirty}>
         {update.isPending ? 'Saving…' : 'Save changes'}
       </Button>
     </form>

@@ -16,7 +16,7 @@ import { cn } from '@/lib/utils';
 
 import { AuthShell } from './AuthShell';
 import { applyFieldErrors, errorMessage } from './formErrors';
-import { OAuthButtons } from './OAuthButtons';
+import { OAuthSection } from './OAuthButtons';
 
 const formSchema = signupSchema.extend({
   terms: z.boolean().refine((value) => value, 'Accept the terms to create an account'),
@@ -79,7 +79,14 @@ function Perks({ intent }: { intent: SignupIntent }) {
 }
 
 /** The whole sign-up page: the brand panel changes with the learn/teach switch. */
-export function SignupView({ initialIntent }: { initialIntent: SignupIntent }) {
+export function SignupView({
+  initialIntent,
+  next,
+}: {
+  initialIntent: SignupIntent;
+  /** Where a learner goes once signed up, such as the course they were looking at. */
+  next: string;
+}) {
   const signup = useSignup();
   const termsId = useId();
   const [done, setDone] = useState<{ email: string } | null>(null);
@@ -119,8 +126,12 @@ export function SignupView({ initialIntent }: { initialIntent: SignupIntent }) {
           </p>
           <div className="mt-8 flex flex-col gap-3">
             <Button asChild block className="min-h-[52px]">
-              <a href={copy.next}>
-                {intent === 'teach' ? 'Continue to my application' : 'Continue to my dashboard'}
+              <a href={intent === 'teach' ? copy.next : next}>
+                {intent === 'teach'
+                  ? 'Continue to my application'
+                  : next === '/dashboard'
+                    ? 'Continue to my dashboard'
+                    : 'Continue'}
               </a>
             </Button>
             <Button
@@ -142,7 +153,10 @@ export function SignupView({ initialIntent }: { initialIntent: SignupIntent }) {
           <h1 className="text-4xl font-bold">Create your account</h1>
           <p className="mt-3 text-textSoft">
             Already have one?{' '}
-            <Link href="/login" className="font-medium text-lime hover:underline">
+            <Link
+              href={next === '/dashboard' ? '/login' : `/login?next=${encodeURIComponent(next)}`}
+              className="font-medium text-lime hover:underline"
+            >
               Log in
             </Link>
           </p>
@@ -175,13 +189,7 @@ export function SignupView({ initialIntent }: { initialIntent: SignupIntent }) {
               </div>
             </fieldset>
 
-            <OAuthButtons intent={intent} compact />
-
-            <div className="flex items-center gap-4 text-xs text-textMuted" role="separator">
-              <span aria-hidden className="h-px flex-1 bg-line" />
-              or with email
-              <span aria-hidden className="h-px flex-1 bg-line" />
-            </div>
+            <OAuthSection intent={intent} compact next={next} divider="or with email" />
 
             <Field
               label="Full name"

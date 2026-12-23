@@ -21,7 +21,7 @@ export function CompleteButton({ view }: { view: LessonView }) {
   if (access === 'PREVIEW') {
     return (
       <Button asChild variant="academy">
-        <Link href={`/courses/${course.slug}`}>Enroll to track progress</Link>
+        <Link href={`/courses/${course.slug}`}>Unlock the full course</Link>
       </Button>
     );
   }
